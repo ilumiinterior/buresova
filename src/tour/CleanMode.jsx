@@ -1,12 +1,13 @@
 ﻿import { useCallback, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { aimedLink } from './aimedLink.js';
+import { allowMotion, startMotionZoom } from './motionZoom.js';
 import './cleanMode.css';
 
 export default function CleanMode({ viewerRef, links, onEnter }) {
   const [host, setHost] = useState(null);
-  const [clean, setClean] = useState(false);
-  const exit = useCallback(() => setClean(false), []);
+  const [permission, setPermission] = useState(null);
+  const exit = useCallback(() => setPermission(null), []);
 
   useEffect(() => {
     const viewer = viewerRef.current;
@@ -15,19 +16,19 @@ export default function CleanMode({ viewerRef, links, onEnter }) {
     function sync() {
       const enabled = gyro.isEnabled();
       setHost(enabled ? viewer.parent : null);
-      if (!enabled) setClean(false);
+      if (!enabled) exit();
     }
     gyro.addEventListener('gyroscope-updated', sync);
     sync();
     return () => gyro.removeEventListener('gyroscope-updated', sync);
-  }, [viewerRef]);
+  }, [viewerRef, exit]);
 
   // Keep the exit gesture inside the viewer even in native fullscreen.
   if (!host) return null;
-  return createPortal(clean
-    ? <Surface viewerRef={viewerRef} links={links} exit={exit} />
+  return createPortal(permission
+    ? <Surface viewerRef={viewerRef} links={links} exit={exit} permission={permission} />
     : <button className="clean-eye" type="button" aria-label="Skryť ovládanie" title="Čistý režim"
-        onClick={() => { onEnter(); setClean(true); }}>
+        onClick={() => { setPermission(allowMotion()); onEnter(); }}>
         <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor"
           strokeWidth="1.65" aria-hidden="true">
           <path d="M2 12Q12 -3 22 12Q12 27 2 12Z"/><circle cx="12" cy="12" r="3.3"/>
@@ -36,13 +37,24 @@ export default function CleanMode({ viewerRef, links, onEnter }) {
 }
 
 const reminder = 'Podržaním prsta zobrazíš ovládanie.';
-function Surface({ viewerRef, links, exit }) {
+function Surface({ viewerRef, links, exit, permission }) {
   const [hint, setHint] = useState('Namier telefón a ťukni pre presun. ' + reminder);
   const [point, setPoint] = useState(null);
   const press = useRef(null);
   const misses = useRef(0);
   const busy = useRef(false);
+  const motion = useRef(null);
   const hideHint = useRef(null);
+
+  useEffect(() => {
+    const viewer = viewerRef.current;
+    const zoom = startMotionZoom(viewer, permission, () => busy.current || !!press.current);
+    motion.current = zoom;
+    return () => {
+      zoom.stop(viewer.container?.isConnected);
+      motion.current = null;
+    };
+  }, [permission, viewerRef]);
 
   useEffect(() => {
     hideHint.current = setTimeout(() => setHint(''), 3500);
@@ -97,6 +109,7 @@ function Surface({ viewerRef, links, exit }) {
     setHint('');
     busy.current = true;
     try {
+      motion.current?.reset();
       await viewer.getPlugin('virtual-tour').setCurrentNode(link.nodeId, {
         rotation: false, rotateTo: null, zoomTo: viewer.getZoomLevel(),
       });
