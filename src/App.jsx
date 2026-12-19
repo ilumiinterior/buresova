@@ -11,6 +11,12 @@ import Tour from './tour/Tour.jsx';
 import Landing from './site/Landing.jsx';
 import { loadLanding, toLandingJson } from './site/landingData.js';
 import './App.css';
+import Welcome from './site/Welcome.jsx';
+
+function shouldWelcome() {
+  if (new URLSearchParams(location.search).get('intro') === '1') return true;
+  try { return !localStorage.getItem('ilumi:buresova:welcome'); } catch { return true; }
+}
 
 function readParams() {
   const p = new URLSearchParams(window.location.search);
@@ -30,13 +36,19 @@ function download(filename, text) {
 export default function App() {
   const [{ edit, tour }, setNav] = useState(readParams());
   const [landing, setLanding] = useState(null);
+  const [welcome, setWelcome] = useState(() => !edit && !tour && shouldWelcome());
+  const [playing, setPlaying] = useState(false);
 
   useEffect(() => {
     loadLanding().then(setLanding);
   }, []);
 
   useEffect(() => {
-    const onPop = () => setNav(readParams());
+    const onPop = () => {
+      setPlaying(false);
+      setWelcome(false);
+      setNav(readParams());
+    };
     window.addEventListener('popstate', onPop);
     return () => window.removeEventListener('popstate', onPop);
   }, []);
@@ -67,39 +79,47 @@ export default function App() {
 
   if (!landing) return null; // krátke načítanie configu
 
-  const activeTour = tour || (!landing.landingEnabled ? landing.defaultTourSrc : null);
-
-  if (activeTour) {
-    return (
-      <div className="app-tour">
-        <Tour src={activeTour} edit={edit} />
-        <div className="app-topbar">
-          {landing.landingEnabled && (
-            <button type="button" className="tour-back" aria-label="Späť" onClick={backToLanding}><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7"><path d="M15 4l-8 8 8 8"/></svg></button>
-          )}
-          {(import.meta.env.DEV || edit) && (
-            <button type="button" className="app-pill" onClick={toggleEdit}>
-              {edit ? 'Zavrieť editor' : 'EDIT'}
-            </button>
-          )}
-        </div>
-      </div>
-    );
-  }
+  const activeTour = tour || (playing || !landing.landingEnabled ? landing.defaultTourSrc : null);
 
   return (
     <>
-      <Landing
-        cfg={landing}
-        edit={edit}
-        onOpenTour={openTour}
-        onChange={setLanding}
-        onExport={() => download('landing.json', toLandingJson(landing))}
-      />
-      {(import.meta.env.DEV || edit) && (
-        <button type="button" className="app-fab" onClick={toggleEdit}>
-          {edit ? 'Zavrieť editor' : 'EDIT stránky'}
-        </button>
+      {welcome && !edit && (
+        <Welcome font={landing.font} onStart={() => setPlaying(true)} onFinish={() => {
+          setWelcome(false);
+          setPlaying(false);
+          if (!tour && landing.landingEnabled) openTour(landing.defaultTourSrc);
+        }} />
+      )}
+      {activeTour ? (
+        <div className="app-tour">
+          <Tour src={activeTour} edit={edit} />
+          <div className="app-topbar">
+            {landing.landingEnabled && (
+              <button type="button" className="tour-back" aria-label="Späť" onClick={backToLanding}><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7"><path d="M15 4l-8 8 8 8"/></svg></button>
+            )}
+            {(import.meta.env.DEV || edit) && (
+              <button type="button" className="app-pill" onClick={toggleEdit}>
+                {edit ? 'Zavrieť editor' : 'EDIT'}
+              </button>
+            )}
+          </div>
+        </div>
+      ) : !welcome && (
+        <>
+          {!edit && <button className="welcome-replay" style={{ fontFamily: landing.font }} onClick={() => setWelcome(true)}>▷ Privítanie</button>}
+          <Landing
+            cfg={landing}
+            edit={edit}
+            onOpenTour={openTour}
+            onChange={setLanding}
+            onExport={() => download('landing.json', toLandingJson(landing))}
+          />
+          {(import.meta.env.DEV || edit) && (
+            <button type="button" className="app-fab" onClick={toggleEdit}>
+              {edit ? 'Zavrieť editor' : 'EDIT stránky'}
+            </button>
+          )}
+        </>
       )}
     </>
   );
