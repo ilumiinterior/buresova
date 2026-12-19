@@ -9,6 +9,7 @@ export default function CleanMode({ viewerRef, links, onEnter }) {
   const cameraTest = location.pathname === '/camera-test' || new URLSearchParams(location.search).get('cameraZoom') === '1';
   const [host, setHost] = useState(null);
   const [permission, setPermission] = useState(null);
+  const [starting, setStarting] = useState(false);
   const exit = useCallback(() => setPermission(null), []);
 
   useEffect(() => {
@@ -27,10 +28,26 @@ export default function CleanMode({ viewerRef, links, onEnter }) {
 
   // Keep the exit gesture inside the viewer even in native fullscreen.
   if (!host) return null;
+  async function startTest() {
+    const viewer = viewerRef.current;
+    const gyro = viewer.getPlugin('gyroscope');
+    setStarting(true);
+    try {
+      if (!gyro.isEnabled()) await gyro.start();
+    } catch {
+      // Touch panning remains available without motion permission.
+    } finally {
+      setStarting(false);
+    }
+    if (viewerRef.current !== viewer || document.hidden) return;
+    setPermission('camera');
+    onEnter();
+  }
+
   return createPortal(permission
     ? <Surface viewerRef={viewerRef} links={links} exit={exit} permission={permission} />
     : cameraTest ? <button className="clean-eye camera-test-trigger" type="button"
-        onClick={() => { setPermission('camera'); onEnter(); }}>Test kamery</button>
+        disabled={starting} onClick={startTest}>{starting ? 'Zapínam gyroskop…' : 'Test kamery + gyroskop'}</button>
     : <button className="clean-eye" type="button" aria-label="Skryť ovládanie" title="Čistý režim"
         onClick={() => { setPermission(allowMotion()); onEnter(); }}>
         <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor"
@@ -95,12 +112,32 @@ function Surface({ viewerRef, links, exit, permission }) {
 
   function move(e) {
     const p = press.current;
-    if (p && Math.hypot(e.clientX - p.x, e.clientY - p.y) > 16) cancel();
+    if (!p || p.id !== e.pointerId) return;
+    const dx = e.clientX - p.x;
+    const dy = e.clientY - p.y;
+    if (!p.dragging && Math.hypot(dx, dy) <= (permission === 'camera' ? 10 : 16)) return;
+    if (permission !== 'camera') return cancel();
+    if (!p.dragging) {
+      clearTimeout(p.timer);
+      setPoint(null);
+      p.dragging = true;
+    }
+    p.x = e.clientX;
+    p.y = e.clientY;
+    const viewer = viewerRef.current;
+    if (!viewer || busy.current || (!dx && !dy)) return;
+    const { size, hFov, vFov } = viewer.state;
+    const { yaw, pitch } = viewer.getPosition();
+    viewer.rotate({
+      yaw: yaw - dx / size.width * hFov * Math.PI / 180,
+      pitch: pitch + dy / size.height * vFov * Math.PI / 180,
+    });
   }
 
   async function up(e) {
     move(e);
     if (press.current?.id !== e.pointerId) return;
+    if (press.current.dragging) return cancel();
     cancel();
     const viewer = viewerRef.current;
     if (!viewer || busy.current || viewer.state.loadingPromise) return;
