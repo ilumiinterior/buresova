@@ -75,7 +75,7 @@ export default function App() {
         <Tour src={activeTour} edit={edit} />
         <div className="app-topbar">
           {landing.landingEnabled && (
-            <button type="button" className="app-pill" onClick={backToLanding}>← Späť </button>
+            <button type="button" className="tour-back" aria-label="Späť" onClick={backToLanding}><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7"><path d="M15 4l-8 8 8 8"/></svg></button>
           )}
           {(import.meta.env.DEV || edit) && (
             <button type="button" className="app-pill" onClick={toggleEdit}>

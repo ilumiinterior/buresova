@@ -374,42 +374,6 @@
   box-shadow: 0 0 0 7px rgba(255, 255, 255, 0.35), 0 2px 12px rgba(0, 0, 0, 0.5);
 }
 
-/* prepínač INFO (vpravo hore, POD lištou EDIT / Späť na byty z App.jsx,
-   ktorá sedí na top: 12px a je vysoká ~28px) */
-.ilumi-mode-controls {
-  position: absolute;
-  top: 52px;
-  right: 12px;
-  z-index: 25;
-  display: grid;
-  justify-items: end;
-  gap: 7px;
-}
-.ilumi-mode-group { display: grid; justify-items: end; gap: 7px; }
-.ilumi-materials {
-  display: grid;
-  padding: 5px;
-  background: rgba(20,20,20,.85);
-  border-radius: 20px;
-  max-height: 45vh;
-  overflow: auto;
-}
-.ilumi-info-toggle {
-  border: none;
-  border-radius: 20px;
-  padding: 8px 15px;
-  background: rgba(20, 20, 20, 0.7);
-  backdrop-filter: blur(6px);
-  color: #bbb;
-  font-size: 13px;
-  cursor: pointer;
-  white-space: nowrap;
-  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.4);
-  transition: background 0.15s ease, color 0.15s ease;
-}
-.ilumi-info-toggle:hover { color: #fff; }
-.ilumi-info-toggle.is-active { background: #fff; color: #1a1a1a; font-weight: 600; }
-
 /* panel otvoreného INFO bodu (stred obrazovky) */
 .ilumi-infopanel {
   position: absolute;
@@ -541,4 +505,62 @@
 @media (max-width: 640px) {
   .ilumi-variants__btn { padding: 7px 11px; font-size: 12px; }
   .ilumi-comment { bottom: 64px; }
+}
+.app-tour .app-topbar { left: 14px; right: auto; top: 14px; }
+.tour-back, .ilumi-info-toggle, .ilumi-mode-controls, .ilumi-materials, .ilumi-tour .psv-navbar {
+  background: rgba(31,27,24,.71);
+  -webkit-backdrop-filter: blur(20px);
+  backdrop-filter: blur(20px);
+  box-shadow: inset 0 0 0 1px #ffffff29, 0 3px 16px #0002;
+  color: white;
+  border: none;
+  border-radius: 30px;
+  transition: opacity .2s;
+}
+.tour-back, .ilumi-info-toggle {
+  width: 44px; height: 44px; display: grid; place-items: center; cursor: pointer;
+}
+.ilumi-info-toggle { position: absolute; top: 14px; right: 14px; z-index: 26; }
+.ilumi-info-toggle.is-active, .mode-tab[aria-expanded=true] { background: #faf8f4; color: #27231f; }
+.ilumi-tour .psv-navbar {
+  width: max-content; left: auto; right: 66px; overflow: hidden;
+  top: 14px; bottom: auto; height: 44px; align-items: center;
+}
+.ilumi-tour .psv-navbar:not(.psv-navbar--open) { visibility: hidden; }
+.ilumi-mode-controls {
+  position: absolute; bottom: max(18px,env(safe-area-inset-bottom)); left: 50%;
+  transform: translateX(-50%); display: flex; padding: 4px; z-index: 28;
+}
+.ilumi-mode-controls:not(:has(.mode-tab)) { display: none; }
+.ilumi-mode-controls button {
+  font: inherit; background-color: transparent; color: inherit; border: 0; cursor: pointer;
+}
+.ilumi-mode-controls .mode-tab {
+  display: flex; align-items: center; gap: 8px; padding: 0 17px; height: 44px;
+  font-size: 14px; font-weight: 500; border-radius: 24px;
+}
+.ilumi-mode-controls .mode-tab[aria-expanded=true] { background: #faf8f4; color: #27231f; }
+.ilumi-materials {
+  position: absolute; bottom: calc(100% + 10px); left: 50%; translate: -50% 0;
+  width: min(440px, 100vw - 24px); box-sizing: border-box;
+  padding: 4px 12px 14px; border-radius: 22px; animation: reveal-samples .22s ease-out;
+  max-height: calc(100dvh - 166px); overflow: auto;
+}
+@keyframes reveal-samples { from { opacity: 0; transform: translateY(14px); } }
+.ilumi-materials header { display:flex; align-items:center; justify-content:space-between; padding-left:6px; font-weight:500; }
+.ilumi-materials header button { font-size:24px; width:44px; height:44px; }
+.samples { display:grid; grid-template-columns:repeat(auto-fit,minmax(72px,1fr)); gap:6px; }
+.samples button { display:flex; flex-direction:column; align-items:center; gap:9px; padding:4px 1px; min-height:44px; font-size:12px; line-height:1.35; overflow-wrap:anywhere; }
+.samples img { width: min(100%,76px); aspect-ratio:1; border-radius:14px; }
+.samples button[aria-pressed=true] img { outline:2px solid white; outline-offset:2px; }
+.samples button[aria-pressed=true]:not(:has(img)) { text-decoration:underline; }
+.app-tour:has(.is-moving) .app-topbar, .is-moving :is(.ilumi-mode-controls,.ilumi-info-toggle,.psv-navbar,.ilumi-variants) { opacity:0; pointer-events:none; }
+.ilumi-tour :is(.ilumi-comment,.ilumi-comment__enable) { bottom:90px; }
+@media (prefers-reduced-motion: reduce) { .ilumi-materials { animation:none; } }
+.ilumi-tour:has(.ilumi-materials) .psv-virtual-tour-arrows { visibility: hidden; }
+.ilumi-tour:has(.ilumi-materials) .psv-virtual-tour-link { pointer-events: none; }
+.ilumi-materials .samples button { font-weight: 400; }
+.ilumi-tour:has(.ilumi-variants) .psv-navbar { top: 68px; }
+@media (max-width: 600px) {
+  .ilumi-tour .psv-zoom-range.psv-button { display: none; }
 }

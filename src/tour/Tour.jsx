@@ -11,7 +11,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { Viewer } from '@photo-sphere-viewer/core';
 import { VirtualTourPlugin } from '@photo-sphere-viewer/virtual-tour-plugin';
 import { MarkersPlugin } from '@photo-sphere-viewer/markers-plugin';
-import { GyroscopePlugin } from '@photo-sphere-viewer/gyroscope-plugin';
+import { TourGyroscope } from './TourGyroscope.js';
 import '@photo-sphere-viewer/core/index.css';
 import '@photo-sphere-viewer/markers-plugin/index.css';
 
@@ -31,6 +31,8 @@ export default function Tour({ src, edit = false }) {
   const [material, setMaterial] = useState(null);
   const tileRef = useRef(null);
   const [tile, setTile] = useState(null);
+  const dragStart = useRef(null);
+  const [moving, setMoving] = useState(false);
   const [openMode, setOpenMode] = useState(null);
   const variantRef = useRef(null); // aktuálny svetelný režim (id)
 
@@ -87,6 +89,26 @@ export default function Tour({ src, edit = false }) {
   useEffect(() => { variantRef.current = variant; }, [variant]);
 
   // aktuálny objekt svetelného režimu (alebo null, ak sa režimy nepoužívajú)
+  useEffect(() => {
+    const finish = () => {
+      dragStart.current = null;
+      setMoving(false);
+    };
+    const close = e => {
+      if (e.key === 'Escape') setOpenMode(null);
+    };
+    window.addEventListener('pointerup', finish);
+    window.addEventListener('pointercancel', finish);
+    window.addEventListener('blur', finish);
+    window.addEventListener('keydown', close);
+    return () => {
+      window.removeEventListener('pointerup', finish);
+      window.removeEventListener('pointercancel', finish);
+      window.removeEventListener('blur', finish);
+      window.removeEventListener('keydown', close);
+    };
+  }, []);
+
   const currentVariantObj = () => panoramaMode(tourRef.current, variantRef.current, materialRef.current, tileRef.current);
 
   // 1) Načítaj tour + inicializuj viewer (raz, podľa src)
@@ -120,7 +142,7 @@ export default function Tour({ src, edit = false }) {
           navbar: ['zoom', 'gyroscope', 'fullscreen'],
           plugins: [
             MarkersPlugin,
-            GyroscopePlugin,
+            [TourGyroscope, { roll: false }],
             [
               VirtualTourPlugin,
               {
@@ -436,8 +458,20 @@ export default function Tour({ src, edit = false }) {
     tour?.floors?.find((f) => f.id === currentNode?.floor) || tour?.floors?.[0] || null;
 
   return (
-    <div className={`ilumi-tour ${edit ? 'is-edit' : ''}`}>
-      <div className="ilumi-tour__viewer" ref={containerRef} />
+    <div className={`ilumi-tour ${edit ? 'is-edit' : moving ? 'is-moving' : ''}`}>
+      <div className="ilumi-tour__viewer" ref={containerRef}
+        onPointerDownCapture={e => {
+          if (e.target.closest('.psv-navbar')) return;
+          const viewer = viewerRef.current;
+          if (viewer) viewer.config.moveSpeed = e.pointerType === 'touch' ? 1.3 : 1;
+          setOpenMode(null);
+          dragStart.current = [e.clientX, e.clientY];
+        }}
+        onPointerMoveCapture={e => {
+          const start = dragStart.current;
+          if (start && Math.hypot(e.clientX - start[0], e.clientY - start[1]) > 6) setMoving(true);
+        }}
+      />
 
       {/* Prepínač svetelných režimov (Deň / Svetlá / Noc) */}
       {tour?.variants?.length > 1 && (
@@ -455,38 +489,50 @@ export default function Tour({ src, edit = false }) {
         </div>
       )}
 
-      <div className="ilumi-mode-controls">
+
       {/* INFO body: prepínač (zobrazí sa, len ak prehliadka nejaké má) */}
       {tour?.nodes.some((n) => n.infos?.length > 0) && (
         <button
           type="button"
           className={`ilumi-info-toggle ${infoOn ? 'is-active' : ''}`}
-          title={infoOn ? 'Skryť info body' : 'Zobraziť info body'}
+          aria-pressed={infoOn} aria-label="Informačné body" title={infoOn ? 'Skryť info body' : 'Zobraziť info body'}
           onClick={() => {
             setInfoOn((v) => !v);
             setActiveInfo(null);
           }}
         >
-          ⓘ INFO
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-9v.4"/></svg>
         </button>
       )}
 
+      <div className="ilumi-mode-controls">
       {[
-        { key: 'materials', label: '◇ MATERIÁLY', active: material, select: selectMaterial },
-        { key: 'tiles', label: '▦ OBKLADY', active: tile, select: selectTile },
-      ].map(({ key, label, active, select }) => tour?.[key].length > 1 && (
+        { key: 'materials', label: 'Materiály', active: material },
+        { key: 'tiles', label: 'Obklady', active: tile },
+      ].map(({ key, label, active }) => tour?.[key].length > 1 && (
         <div key={key} className="ilumi-mode-group">
-          <button type="button" className={openMode === key ? 'ilumi-info-toggle is-active' : 'ilumi-info-toggle'}
+          <button type="button" className="mode-tab"
             aria-expanded={openMode === key} onClick={() => setOpenMode(openMode === key ? null : key)}>
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round">
+              {key === 'materials' ? <path d="M2 8l10-5 10 5-10 5zM2 12l10 5 10-5M2 16l10 5 10-5"/> :
+                <><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M12 3v18M3 12h18"/></>}
+            </svg>
             {label}
           </button>
           {openMode === key && (
             <div className="ilumi-materials" role="group" aria-label={label}>
-              {tour[key].map(m => (
-                <button key={m.id} type="button" aria-pressed={active === m.id}
-                  className={active === m.id ? 'ilumi-variants__btn is-active' : 'ilumi-variants__btn'}
-                  onClick={() => select(m.id)}>{m.label}</button>
-              ))}
+              <header>{label}
+                <button aria-label="Zavrieť" onClick={() => setOpenMode(null)}>×</button>
+              </header>
+              <div className="samples">
+                {tour[key].map(m => (
+                  <button key={m.id} type="button" aria-pressed={active === m.id}
+                    onClick={() => key === 'tiles' ? selectTile(m.id) : selectMaterial(m.id)}>
+                    {m.sample && <img src={baseUrl + m.sample} alt="" />}
+                    {m.label}
+                  </button>
+                ))}
+              </div>
             </div>
           )}
         </div>

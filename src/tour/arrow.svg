@@ -4,6 +4,7 @@
       <feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#000" flood-opacity="0.45"/>
     </filter>
   </defs>
-  <path d="M34 82 L64 46 L94 82" fill="none" stroke="#ffffff" stroke-width="13"
+  <circle cx="64" cy="64" r="44" fill="#241f19" fill-opacity=".32" stroke="white" stroke-opacity=".8" stroke-width="2.5"/>
+  <path d="M43 74 L64 52 L85 74" fill="none" stroke="#ffffff" stroke-width="6"
         stroke-linecap="round" stroke-linejoin="round" filter="url(#sh)"/>
 </svg>
