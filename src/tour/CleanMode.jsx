@@ -1,0 +1,118 @@
+﻿import { useCallback, useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
+import { aimedLink } from './aimedLink.js';
+import './cleanMode.css';
+
+export default function CleanMode({ viewerRef, links, onEnter }) {
+  const [host, setHost] = useState(null);
+  const [clean, setClean] = useState(false);
+  const exit = useCallback(() => setClean(false), []);
+
+  useEffect(() => {
+    const viewer = viewerRef.current;
+    const gyro = viewer?.getPlugin('gyroscope');
+    if (!gyro) return;
+    function sync() {
+      const enabled = gyro.isEnabled();
+      setHost(enabled ? viewer.parent : null);
+      if (!enabled) setClean(false);
+    }
+    gyro.addEventListener('gyroscope-updated', sync);
+    sync();
+    return () => gyro.removeEventListener('gyroscope-updated', sync);
+  }, [viewerRef]);
+
+  // Keep the exit gesture inside the viewer even in native fullscreen.
+  if (!host) return null;
+  return createPortal(clean
+    ? <Surface viewerRef={viewerRef} links={links} exit={exit} />
+    : <button className="clean-eye" type="button" aria-label="Skryť ovládanie" title="Čistý režim"
+        onClick={() => { onEnter(); setClean(true); }}>
+        <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+          strokeWidth="1.65" aria-hidden="true">
+          <path d="M2 12Q12 -3 22 12Q12 27 2 12Z"/><circle cx="12" cy="12" r="3.3"/>
+        </svg>
+      </button>, host);
+}
+
+const reminder = 'Podržaním prsta zobrazíš ovládanie.';
+function Surface({ viewerRef, links, exit }) {
+  const [hint, setHint] = useState('Namier telefón a ťukni pre presun. ' + reminder);
+  const [point, setPoint] = useState(null);
+  const press = useRef(null);
+  const misses = useRef(0);
+  const busy = useRef(false);
+  const hideHint = useRef(null);
+
+  useEffect(() => {
+    hideHint.current = setTimeout(() => setHint(''), 3500);
+    function escape(e) { if (e.key === 'Escape') exit(); }
+    window.addEventListener('keydown', escape);
+    window.addEventListener('blur', cancel);
+    return () => {
+      clearTimeout(hideHint.current);
+      clearTimeout(press.current?.timer);
+      window.removeEventListener('keydown', escape);
+      window.removeEventListener('blur', cancel);
+    };
+  }, [exit]);
+
+  function cancel() {
+    clearTimeout(press.current?.timer);
+    press.current = null;
+    setPoint(null);
+  }
+
+  function down(e) {
+    if (!e.isPrimary || press.current) return cancel();
+    if (e.button !== 0) return;
+    e.currentTarget.setPointerCapture(e.pointerId);
+    const rect = e.currentTarget.getBoundingClientRect();
+    setPoint({ left: e.clientX - rect.left, top: e.clientY - rect.top });
+    press.current = { id: e.pointerId, x: e.clientX, y: e.clientY, timer: setTimeout(exit, 700) };
+  }
+
+  function move(e) {
+    const p = press.current;
+    if (p && Math.hypot(e.clientX - p.x, e.clientY - p.y) > 16) cancel();
+  }
+
+  async function up(e) {
+    move(e);
+    if (press.current?.id !== e.pointerId) return;
+    cancel();
+    const viewer = viewerRef.current;
+    if (!viewer || busy.current || viewer.state.loadingPromise) return;
+    const link = aimedLink(links, viewer.getPosition());
+    if (!link) {
+      if (++misses.current === 3) {
+        misses.current = 0;
+        setHint(reminder);
+        clearTimeout(hideHint.current);
+        hideHint.current = setTimeout(() => setHint(''), 2800);
+      }
+      return;
+    }
+    misses.current = 0;
+    setHint('');
+    busy.current = true;
+    try {
+      await viewer.getPlugin('virtual-tour').setCurrentNode(link.nodeId, {
+        rotation: false, rotateTo: null, zoomTo: viewer.getZoomLevel(),
+      });
+    } catch {
+      exit();
+    } finally {
+      busy.current = false;
+    }
+  }
+
+  return <div className="clean-surface" onPointerDown={down} onPointerMove={move}
+    onPointerUp={up} onPointerCancel={cancel} onLostPointerCapture={cancel}
+    onContextMenu={e => e.preventDefault()}>
+    {hint && <div role="status">{hint}</div>}
+    {point && <svg style={point} width="70" height="70" aria-hidden="true">
+      <circle cx="35" cy="35" r="31" pathLength="1" />
+    </svg>}
+  </div>;
+}

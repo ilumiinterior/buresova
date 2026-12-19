@@ -17,6 +17,7 @@ import '@photo-sphere-viewer/markers-plugin/index.css';
 
 import FloorPlan from './FloorPlan.jsx';
 import PhotoButton from './PhotoButton.jsx';
+import CleanMode from './CleanMode.jsx';
 import TourGuide from './TourGuide.jsx';
 import Editor from './Editor.jsx';
 import CommentPanel from './CommentPanel.jsx';
@@ -464,7 +465,7 @@ export default function Tour({ src, edit = false, guideAudio }) {
     <div className={`ilumi-tour ${edit ? 'is-edit' : moving ? 'is-moving' : ''}`}>
       <div className="ilumi-tour__viewer" ref={containerRef}
         onPointerDownCapture={e => {
-          if (e.target.closest('.psv-navbar')) return;
+          if (e.target.closest('.psv-navbar, .clean-eye, .clean-surface')) return;
           const viewer = viewerRef.current;
           if (viewer) viewer.config.moveSpeed = e.pointerType === 'touch' ? 1.3 : 1;
           setOpenMode(null);
@@ -521,6 +522,8 @@ export default function Tour({ src, edit = false, guideAudio }) {
         </button>
       )}
       {!edit && currentNode && <PhotoButton viewerRef={viewerRef} />}
+      {!edit && currentNode && <CleanMode viewerRef={viewerRef} links={currentNode.links}
+        onEnter={() => { setOpenMode(null); setActiveInfo(null); }} />}
       {!edit && currentNode && (
         <TourGuide viewerRef={viewerRef} autoAudio={guideAudio}
           hasDimensions={!!currentNode.dimensions?.length} />

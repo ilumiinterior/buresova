@@ -1,0 +1,34 @@
+﻿.clean-eye {
+  position: absolute; top: 118px; left: 14px; z-index: 28;
+  display: grid; place-items: center; width: 44px; height: 44px;
+  color: white; border: 0; border-radius: 50%; cursor: pointer;
+  background: rgba(31,27,24,.71); backdrop-filter: blur(20px);
+  box-shadow: inset 0 0 0 1px #ffffff29, 0 3px 16px #0002;
+}
+.is-moving .clean-eye { opacity: 0; pointer-events: none }
+.app-tour:has(.clean-surface) .app-topbar,
+.ilumi-tour:has(.clean-surface) > :not(.ilumi-tour__viewer),
+.ilumi-tour__viewer:has(.clean-surface) .psv-container > :not(.psv-canvas-container) {
+  opacity: 0 !important; visibility: hidden !important; pointer-events: none !important;
+}
+.clean-surface {
+  position: absolute; inset: 0; z-index: 1000; touch-action: none;
+  user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.clean-surface > * { pointer-events: none }
+.clean-surface [role=status] {
+  position: absolute; bottom: 14%; left: 50%; transform: translateX(-50%);
+  width: max-content; max-width: min(88%, 360px); padding: 14px 20px;
+  color: white; background: #191613cf; border-radius: 22px;
+  text-align: center; font: 500 14px/1.5 var(--subtitle-font, system-ui);
+}
+.clean-surface svg {
+  position: absolute; transform: translate(-50%,-50%) rotate(-90deg);
+  filter: drop-shadow(0 1px 3px #0009);
+}
+.clean-surface circle {
+  fill: none; stroke: white; stroke-width: 3; stroke-dasharray: 1;
+  animation: clean-hold .7s linear both;
+}
+@keyframes clean-hold { from { stroke-dashoffset: 1 } to { stroke-dashoffset: 0 } }
