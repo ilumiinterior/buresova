@@ -37,7 +37,9 @@ export default function CleanMode({ viewerRef, links, onEnter }) {
 }
 
 const reminder = 'Podržaním prsta zobrazíš ovládanie.';
+const debugMotion = new URLSearchParams(location.search).get('motionTest') === '1';
 function Surface({ viewerRef, links, exit, permission }) {
+  const [reading, setReading] = useState('Čakám na povolenie');
   const [hint, setHint] = useState('Namier telefón a ťukni pre presun. ' + reminder);
   const [point, setPoint] = useState(null);
   const press = useRef(null);
@@ -48,7 +50,8 @@ function Surface({ viewerRef, links, exit, permission }) {
 
   useEffect(() => {
     const viewer = viewerRef.current;
-    const zoom = startMotionZoom(viewer, permission, () => busy.current || !!press.current);
+    const zoom = startMotionZoom(viewer, permission, () => busy.current || !!press.current,
+      debugMotion ? setReading : null);
     motion.current = zoom;
     return () => {
       zoom.stop(viewer.container?.isConnected);
@@ -123,7 +126,7 @@ function Surface({ viewerRef, links, exit, permission }) {
   return <div className="clean-surface" onPointerDown={down} onPointerMove={move}
     onPointerUp={up} onPointerCancel={cancel} onLostPointerCapture={cancel}
     onContextMenu={e => e.preventDefault()}>
-    {hint && <div role="status">{hint}</div>}
+    {(debugMotion || hint) && <div role="status">{debugMotion ? reading : hint}</div>}
     {point && <svg style={point} width="70" height="70" aria-hidden="true">
       <circle cx="35" cy="35" r="31" pathLength="1" />
     </svg>}
