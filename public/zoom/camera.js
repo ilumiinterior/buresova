@@ -9,6 +9,7 @@ const ctx = canvas.getContext('2d', { willReadFrequently: true });
 const send = data => parent.postMessage(data, location.origin);
 let worker, stream, timer, watchdog, closed = false, started = false;
 let reference, lastSeen, total = 0, count = 0, scale = 1;
+const recent = [];
 
 function release() {
   closed = true;
@@ -52,6 +53,8 @@ function capture() {
       canvas.width = w;
       canvas.height = h;
       reference = null;
+      recent.length = 0;
+      scale = 1;
       count = total = 0;
     }
     ctx.drawImage(video, 0, 0, w, h);
@@ -84,8 +87,12 @@ function measured({ data: size }) {
         send('active');
       }
     } else {
-      const desired = 1 + Math.min(.3, Math.max(0, (reference / size - 1.055) * .85));
-      scale += .28 * (desired - scale);
+      // Ignore isolated changes in face size. Reach 2x at ~30% more distance.
+      recent.push(size);
+      if (recent.length > 3) recent.shift();
+      const median = [...recent].sort((a, b) => a - b)[Math.floor(recent.length / 2)];
+      const desired = 1 + Math.min(1.2, Math.max(0, (reference / median - 1.05) * 4.2));
+      scale += .36 * (desired - scale);
       send(Math.round(scale * 1000) / 1000);
     }
   } else if (performance.now() - lastSeen > 9000) {

@@ -47,9 +47,11 @@ export default function CameraZoom({ viewerRef, busy, exit, setCamera }) {
         enabled = data === 'active';
         setActive(enabled);
         if (!enabled) restore();
-      } else if (enabled && Number.isFinite(data) && data >= 1 && data <= 1.3 && !busy.current) {
+      } else if (enabled && Number.isFinite(data) && data >= 1 && data <= 2.2 && !busy.current) {
         const fov = Math.atan(Math.tan(half) / data) * 360 / Math.PI;
-        const to = viewer.dataHelper.fovToZoomLevel(fov);
+        // Keep fractional zoom levels so small changes don't jump a whole step.
+        const { minFov, maxFov } = viewer.config;
+        const to = Math.min(100, Math.max(base, 100 * (maxFov - fov) / (maxFov - minFov)));
         const from = viewer.getZoomLevel();
         cancelAnimationFrame(animation);
         const start = performance.now();

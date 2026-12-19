@@ -30,7 +30,7 @@ function measure(pixels, width, height) {
   const hits = [];
   let best = 0, diameter = 0;
   const side = Math.min(width, height);
-  for (let s = Math.round(side * .22); s <= side; s = Math.ceil(s * 1.09)) {
+  for (let s = Math.round(side * .16); s <= side; s = Math.ceil(s * 1.09)) {
     const edge = Math.ceil(s / 2);
     const step = Math.max(2, Math.round(s * .065));
     for (let y = edge; y <= height - edge; y += step) {
