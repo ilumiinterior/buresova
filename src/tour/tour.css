@@ -521,6 +521,7 @@
   width: 44px; height: 44px; display: grid; place-items: center; cursor: pointer;
 }
 .ilumi-info-toggle { position: absolute; top: 14px; right: 14px; z-index: 26; }
+.ilumi-info-toggle + .tour-brush { top: 66px; }
 .ilumi-info-toggle.is-active, .mode-tab[aria-expanded=true] { background: #faf8f4; color: #27231f; }
 .ilumi-tour .psv-navbar {
   width: max-content; left: auto; right: 66px; overflow: hidden;
@@ -531,7 +532,7 @@
   position: absolute; bottom: max(18px,env(safe-area-inset-bottom)); left: 50%;
   transform: translateX(-50%); display: flex; padding: 4px; z-index: 28;
 }
-.ilumi-mode-controls:not(:has(.mode-tab)) { display: none; }
+.ilumi-mode-controls[hidden], .ilumi-mode-controls:not(:has(.mode-tab)) { display: none; }
 .ilumi-mode-controls button {
   font: inherit; background-color: transparent; color: inherit; border: 0; cursor: pointer;
 }

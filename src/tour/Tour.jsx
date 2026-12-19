@@ -33,6 +33,7 @@ export default function Tour({ src, edit = false }) {
   const [tile, setTile] = useState(null);
   const dragStart = useRef(null);
   const [moving, setMoving] = useState(false);
+  // null hides the toolbar, 'menu' shows just the category buttons.
   const [openMode, setOpenMode] = useState(null);
   const variantRef = useRef(null); // aktuálny svetelný režim (id)
 
@@ -420,7 +421,7 @@ export default function Tour({ src, edit = false }) {
     const next = { ...tourRef.current, [key]: modes };
     tourRef.current = next;
     setTour(next);
-    if (modes.length < 2 && openMode === key) setOpenMode(null);
+    if (modes.length < 2 && openMode === key) setOpenMode('menu');
     const active = key === 'tiles' ? tile : material;
     if (!modes.some(m => m.id === active)) {
       const first = modes[0]?.id ?? null;
@@ -505,14 +506,26 @@ export default function Tour({ src, edit = false }) {
         </button>
       )}
 
-      <div className="ilumi-mode-controls">
+      {(tour?.materials.length > 1 || tour?.tiles.length > 1) && (
+        <button type="button"
+          className={`ilumi-info-toggle tour-brush ${openMode ? 'is-active' : ''}`}
+          aria-label="Materiály a obklady" title="Materiály a obklady"
+          aria-expanded={!!openMode} aria-controls="tour-finishes"
+          onClick={() => setOpenMode(mode => mode ? null : 'menu')}>
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+            strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <path d="M9 13 18.5 3.5a1.77 1.77 0 0 1 2.5 2.5L11.5 15.5M9 13c-2.5-.8-4.4.7-4.6 3.4C4.3 18 3.5 19 2 20c5.8 1.3 10.1-.3 9.5-4.5L9 13Z"/>
+          </svg>
+        </button>
+      )}
+      <div id="tour-finishes" className="ilumi-mode-controls" hidden={!openMode}>
       {[
         { key: 'materials', label: 'Materiály', active: material },
         { key: 'tiles', label: 'Obklady', active: tile },
       ].map(({ key, label, active }) => tour?.[key].length > 1 && (
         <div key={key} className="ilumi-mode-group">
           <button type="button" className="mode-tab"
-            aria-expanded={openMode === key} onClick={() => setOpenMode(openMode === key ? null : key)}>
+            aria-expanded={openMode === key} onClick={() => setOpenMode(openMode === key ? 'menu' : key)}>
             <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round">
               {key === 'materials' ? <path d="M2 8l10-5 10 5-10 5zM2 12l10 5 10-5M2 16l10 5 10-5"/> :
                 <><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M12 3v18M3 12h18"/></>}
@@ -522,7 +535,7 @@ export default function Tour({ src, edit = false }) {
           {openMode === key && (
             <div className="ilumi-materials" role="group" aria-label={label}>
               <header>{label}
-                <button aria-label="Zavrieť" onClick={() => setOpenMode(null)}>×</button>
+                <button aria-label="Zavrieť" onClick={() => setOpenMode('menu')}>×</button>
               </header>
               <div className="samples">
                 {tour[key].map(m => (
