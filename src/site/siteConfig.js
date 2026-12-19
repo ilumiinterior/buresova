@@ -15,7 +15,7 @@ export const siteConfig = {
   mainSiteUrl: 'https://hodzova.sk/',
 
   brand: {
-    name: 'Projekt Bánová',
+    name: 'Projekt Burešova',
     logo: 'landing/logo.svg', // negatív (biele) logo do tmavej hlavičky
   },
 
@@ -38,7 +38,7 @@ export const siteConfig = {
 
   // Obsah stránky — bloky v poradí. Typy: text | carousel | button | cards | variants.
   blocks: [
-    { type: 'text', style: 'heading', align: 'center', text: 'Projekt Bánová' },
+    { type: 'text', style: 'heading', align: 'center', text: 'Projekt Burešova' },
     {
       type: 'text',
       style: 'paragraph',
