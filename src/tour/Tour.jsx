@@ -16,13 +16,15 @@ import '@photo-sphere-viewer/core/index.css';
 import '@photo-sphere-viewer/markers-plugin/index.css';
 
 import FloorPlan from './FloorPlan.jsx';
+import PhotoButton from './PhotoButton.jsx';
+import TourGuide from './TourGuide.jsx';
 import Editor from './Editor.jsx';
 import CommentPanel from './CommentPanel.jsx';
 import { panoramaMode, loadTour, toPsvNode, toExportJson } from './tourData.js';
 import arrowUrl from './arrow.svg';
 import './tour.css';
 
-export default function Tour({ src, edit = false }) {
+export default function Tour({ src, edit = false, guideAudio }) {
   const containerRef = useRef(null);
   const viewerRef = useRef(null);
   const vtRef = useRef(null);
@@ -495,7 +497,7 @@ export default function Tour({ src, edit = false }) {
       {tour?.nodes.some((n) => n.infos?.length > 0) && (
         <button
           type="button"
-          className={`ilumi-info-toggle ${infoOn ? 'is-active' : ''}`}
+          className={`ilumi-info-toggle tour-info ${infoOn ? 'is-active' : ''}`}
           aria-pressed={infoOn} aria-label="Informačné body" title={infoOn ? 'Skryť info body' : 'Zobraziť info body'}
           onClick={() => {
             setInfoOn((v) => !v);
@@ -517,6 +519,11 @@ export default function Tour({ src, edit = false }) {
             <path d="M9 13 18.5 3.5a1.77 1.77 0 0 1 2.5 2.5L11.5 15.5M9 13c-2.5-.8-4.4.7-4.6 3.4C4.3 18 3.5 19 2 20c5.8 1.3 10.1-.3 9.5-4.5L9 13Z"/>
           </svg>
         </button>
+      )}
+      {!edit && currentNode && <PhotoButton viewerRef={viewerRef} />}
+      {!edit && currentNode && (
+        <TourGuide viewerRef={viewerRef} autoAudio={guideAudio}
+          hasDimensions={!!currentNode.dimensions?.length} />
       )}
       <div id="tour-finishes" className="ilumi-mode-controls" hidden={!openMode}>
       {[

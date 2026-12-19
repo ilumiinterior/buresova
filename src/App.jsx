@@ -38,6 +38,7 @@ export default function App() {
   const [landing, setLanding] = useState(null);
   const [welcome, setWelcome] = useState(() => !edit && !tour && shouldWelcome());
   const [playing, setPlaying] = useState(false);
+  const [guideAudio, setGuideAudio] = useState(null);
 
   useEffect(() => {
     loadLanding().then(setLanding);
@@ -45,6 +46,7 @@ export default function App() {
 
   useEffect(() => {
     const onPop = () => {
+      setGuideAudio(null);
       setPlaying(false);
       setWelcome(false);
       setNav(readParams());
@@ -62,6 +64,7 @@ export default function App() {
   }
 
   function backToLanding() {
+    setGuideAudio(null);
     const u = new URL(window.location.href);
     u.searchParams.delete('tour');
     u.searchParams.delete('edit');
@@ -70,6 +73,7 @@ export default function App() {
   }
 
   function toggleEdit() {
+    setGuideAudio(null);
     const u = new URL(window.location.href);
     if (edit) u.searchParams.delete('edit');
     else u.searchParams.set('edit', '1');
@@ -84,7 +88,8 @@ export default function App() {
   return (
     <>
       {welcome && !edit && (
-        <Welcome font={landing.font} onStart={() => setPlaying(true)} onFinish={() => {
+        <Welcome font={landing.font} onStart={() => setPlaying(true)} onFinish={(audio) => {
+          setGuideAudio(audio);
           setWelcome(false);
           setPlaying(false);
           if (!tour && landing.landingEnabled) openTour(landing.defaultTourSrc);
@@ -92,7 +97,7 @@ export default function App() {
       )}
       {activeTour ? (
         <div className="app-tour">
-          <Tour src={activeTour} edit={edit} />
+          <Tour src={activeTour} edit={edit} guideAudio={guideAudio} />
           <div className="app-topbar">
             {landing.landingEnabled && (
               <button type="button" className="tour-back" aria-label="Späť" onClick={backToLanding}><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7"><path d="M15 4l-8 8 8 8"/></svg></button>

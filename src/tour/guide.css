@@ -1,0 +1,40 @@
+﻿.tour-guide > .tour-back {
+  position: absolute; top: 66px; left: 14px; z-index: 27;
+  font: 500 21px/1 system-ui; padding: 0;
+}
+.guide-caption {
+  position: absolute; z-index: 40; bottom: max(80px, 13%); left: 50%;
+  transform: translateX(-50%); width: max-content; max-width: 90%;
+  display: flex; align-items: center; gap: 16px; overflow: hidden;
+  padding: 14px 20px; border-radius: 22px; background: #191613e6;
+  color: white; font: 500 14px/1.35 system-ui; border: 0; cursor: pointer;
+}
+.guide-caption small { color: #ead9c5; border-left: 1px solid #fff4; padding-left: 14px }
+button.guide-caption::after {
+  content: ''; position: absolute; bottom: 0; left: 0; height: 2px; width: 100%;
+  background: #f7e0c3; transform-origin: left; transform: scaleX(var(--played,0));
+}
+.ilumi-tour:has(.tour-guide[data-step]) .psv-canvas { filter: brightness(.85) }
+.ilumi-tour:has([data-step="brush"]) .tour-brush,
+.ilumi-tour:has([data-step="photo"]) .tour-photo,
+.ilumi-tour:has([data-step="ruler"]) .tour-ruler,
+.ilumi-tour:has([data-step="info"]) .tour-info {
+  outline: 2px solid white; outline-offset: 3px;
+  animation: guide-ring 1.2s ease-out infinite;
+}
+.ilumi-tour:has([data-step="arrows"]) .psv-virtual-tour-link,
+.ilumi-tour:has([data-step="info"]) .ilumi-info-dot {
+  filter: drop-shadow(0 0 6px white);
+  animation: guide-glow 1s ease-in-out infinite alternate;
+}
+@keyframes guide-ring {
+  from { box-shadow: 0 0 0 4px #fff9 }
+  to { box-shadow: 0 0 0 14px #fff0 }
+}
+@keyframes guide-glow {
+  from { filter: drop-shadow(0 0 2px white) }
+  to { filter: drop-shadow(0 0 10px white) brightness(1.6) }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ilumi-tour:has(.tour-guide[data-step]) :is(.ilumi-info-toggle,.psv-virtual-tour-link,.ilumi-info-dot) { animation: none }
+}

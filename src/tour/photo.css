@@ -1,0 +1,10 @@
+﻿.ilumi-tour .ilumi-info-toggle ~ .tour-photo { top: 66px }
+.ilumi-tour .ilumi-info-toggle ~ .ilumi-info-toggle ~ .tour-photo { top: 118px }
+.ilumi-tour .ilumi-info-toggle ~ .ilumi-info-toggle ~ .ilumi-info-toggle ~ .tour-photo { top: 170px }
+.ilumi-tour .tour-photo:disabled { opacity: .55; cursor: wait }
+.photo-status:not(:empty) {
+  position: absolute; z-index: 31; left: 50%; bottom: 25%;
+  transform: translateX(-50%); pointer-events: none; width: max-content;
+  max-width: 85%; padding: 10px 18px; border-radius: 22px;
+  color: white; background: rgba(31,27,24,.87); font-size: 14px; text-align: center;
+}

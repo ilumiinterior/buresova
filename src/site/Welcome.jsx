@@ -4,10 +4,10 @@ import './welcome.css';
 // Image, start time, vertical crop, camera start/end [scale, x%, y%].
 const shots = [
   [2, 0, 62, [1, 0, 0], [1.23, -3, -8]],
-  [1, 5.52, 32, [1.26, 4, 10], [1.09, -2, -3]],
-  [4, 7.5, 54, [1.12, -5, 1], [1.24, 6, -4]],
-  [3, 8.98, 43, [1.22, 8, 3], [1.06, -2, 0]],
-  [2, 10.95, 70, [1.28, -6, -9], [1, 0, 0]],
+  [1, 5.59, 32, [1.26, 4, 10], [1.09, -2, -3]],
+  [4, 7.56, 54, [1.12, -5, 1], [1.24, 6, -4]],
+  [3, 9.02, 43, [1.22, 8, 3], [1.06, -2, 0]],
+  [2, 11, 70, [1.28, -6, -9], [1, 0, 0]],
 ];
 
 export default function Welcome({ font, onStart, onFinish }) {
@@ -33,8 +33,8 @@ export default function Welcome({ font, onStart, onFinish }) {
     let frame;
     function tick() {
       const t = sound.currentTime;
-      const duration = sound.duration || 17.35;
-      const dissolve = 0.65;
+      const duration = sound.duration || 17.03;
+      const dissolve = 0.60;
       layers.forEach((layer, i) => {
         const elapsed = t - shots[i][1];
         layer.style.opacity = i ? clamp(elapsed / dissolve) : 1;
@@ -45,9 +45,9 @@ export default function Welcome({ font, onStart, onFinish }) {
         const [zoom, x, y] = from.map((v, j) => v + (to[j] - v) * p);
         layer.style.transform = 'translate3d(' + x + '%, ' + y + '%, 0) scale(' + zoom + ')';
       });
-      root.style.setProperty('--draw', 1 - clamp((t - 9.31) / 1.48));
+      root.style.setProperty('--draw', 1 - clamp((t - 9.32) / 1.46));
       root.style.setProperty('--progress', clamp(t / duration));
-      root.style.setProperty('--veil', 1-clamp((t - 14.86) / 1.95));
+      root.style.setProperty('--veil', 1-clamp((t - 14.93) / 1.55));
       frame = requestAnimationFrame(tick);
     }
     tick();
@@ -66,13 +66,13 @@ export default function Welcome({ font, onStart, onFinish }) {
   function finish() {
     audio.current.pause();
     try { localStorage.setItem('ilumi:buresova:welcome', 'seen'); } catch { /* Private browsing */ }
-    onFinish();
+    onFinish(audio.current.ended && !audio.current.muted ? audio.current : null);
   }
 
   return (
     <dialog style={{ fontFamily: font }} ref={dialog} className={'welcome' + (started ? ' running' : '')}
       aria-label="Privítanie v projekte Burešova" onCancel={e => { e.preventDefault(); finish(); }}>
-      <audio ref={audio} src="intro/jakub.mp3?v=2" preload="none" muted={muted}
+      <audio ref={audio} src="intro/jakub.mp3?v=3" preload="none" muted={muted}
         onPause={() => pause(true)} onPlaying={() => pause(false)} onEnded={finish} />
       <div className="film" aria-hidden="true">
         {shots.map(([id,,y], i) => (started || !i) && (
