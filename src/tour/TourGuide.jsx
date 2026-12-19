@@ -4,14 +4,14 @@ import Subtitles from '../site/Subtitles.jsx';
 
 const seenKey = 'ilumi:buresova:tour-guide';
 const cues = [
-  [1.32, 'arrows', 'Vo virtuálnej prehliadke'],
-  [3.35, 'arrows', 'sa môžete pohybovať\npomocou šípok.'],
-  [4.85, 'brush', 'Vpravo hore si môžete meniť'],
-  [6.25, 'brush', 'materiály a obklady,'],
-  [8.64, 'photo', 'vytvárať fotografie\naktuálneho pohľadu,'],
-  [10.72, 'ruler', 'zobraziť rozmery\njednotlivých prvkov,'],
-  [12.46, 'ruler', 'teda, ak som ich zakótoval,'],
-  [14.45, 'info', 'a prostredníctvom\ninformačných bodov'],
+  [1.18, 'arrows', 'Vo virtuálnej prehliadke'],
+  [3.42, 'arrows', 'sa môžete pohybovať\npomocou šípok.'],
+  [5.43, 'brush', 'Vpravo hore si môžete\nmeniť materiály,'],
+  [7.43, 'brush', 'ktoré som vybral\nna základe projektu.'],
+  [9.82, 'photo', 'Vytvárať fotografie\naktuálneho pohľadu,'],
+  [11.83, 'ruler', 'zobraziť rozmery\njednotlivých prvkov,'],
+  [13.52, 'ruler', 'teda, ak som ich zakótoval,'],
+  [15.32, 'info', 'a prostredníctvom\ninformačných bodov'],
   [Infinity, 'info', 'sa dozviete viac o návrhu.'],
 ];
 
@@ -30,7 +30,7 @@ export default function TourGuide({ viewerRef, autoAudio, hasDimensions }) {
     function tick() {
       const t = sound.currentTime;
       setCue(cues.find(([end]) => t < end));
-      root.style.setProperty('--played', Math.min(1, t / (sound.duration || 16.48)));
+      root.style.setProperty('--played', Math.min(1, t / (sound.duration || 17.50)));
       frame = requestAnimationFrame(tick);
     }
     function stop() {
@@ -45,7 +45,7 @@ export default function TourGuide({ viewerRef, autoAudio, hasDimensions }) {
       clearTimeout(noticeTimer);
       setNotice('');
       active = true;
-      sound.src = 'intro/guide.mp3';
+      sound.src = 'intro/guide.mp3?v=2';
       sound.play().catch(error => {
         if (!active || error.name === 'AbortError') return;
         stop();
