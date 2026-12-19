@@ -29,3 +29,5 @@ dist-ssr
 .vercel/
 *.lnk
 /public/tours/demo/hneda_3_kamena_sintesi.png
+.vercel
+.env*
