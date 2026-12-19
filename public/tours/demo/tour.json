@@ -16,9 +16,15 @@
     },
     {
       "id": "rezim-1797689465855",
-      "label": "Sintesi SOFT taupe",
+      "label": "Sintesi Just Pearl",
       "sample": "samples/view_sintesi.webp",
       "suffix": "_sintesi"
+    },
+    {
+      "id": "rezim-1797707549030",
+      "label": "Sintesi Just Berkeley",
+      "sample": "samples/view_sing.webp",
+      "suffix": "_sing"
     }
   ],
   "materials": [
@@ -151,6 +157,11 @@
           "nodeId": "umyvadlo",
           "yaw": 1.492,
           "pitch": -1.1692
+        },
+        {
+          "nodeId": "sprchovy-kut",
+          "yaw": 4.569,
+          "pitch": -1.0584
         }
       ]
     }
