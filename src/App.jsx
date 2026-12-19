@@ -20,6 +20,7 @@ function shouldWelcome() {
 
 function readParams() {
   const p = new URLSearchParams(window.location.search);
+  if (location.pathname === '/camera-test') return { edit: false, tour: 'tours/demo/tour.json' };
   return { edit: p.get('edit') === '1', tour: p.get('tour') };
 }
 
@@ -66,6 +67,7 @@ export default function App() {
   function backToLanding() {
     setGuideAudio(null);
     const u = new URL(window.location.href);
+    if (u.pathname === '/camera-test') u.pathname = '/';
     u.searchParams.delete('tour');
     u.searchParams.delete('edit');
     window.history.pushState(null, '', u);

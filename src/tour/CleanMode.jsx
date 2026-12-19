@@ -5,9 +5,8 @@ import { allowMotion, startMotionZoom } from './motionZoom.js';
 import './cleanMode.css';
 import CameraZoom from './CameraZoom.jsx';
 
-const cameraTest = new URLSearchParams(location.search).get('cameraZoom') === '1';
-
 export default function CleanMode({ viewerRef, links, onEnter }) {
+  const cameraTest = location.pathname === '/camera-test' || new URLSearchParams(location.search).get('cameraZoom') === '1';
   const [host, setHost] = useState(null);
   const [permission, setPermission] = useState(null);
   const exit = useCallback(() => setPermission(null), []);
@@ -18,20 +17,22 @@ export default function CleanMode({ viewerRef, links, onEnter }) {
     if (!gyro) return;
     function sync() {
       const enabled = gyro.isEnabled();
-      setHost(enabled ? viewer.parent : null);
+      setHost(enabled || cameraTest ? viewer.parent : null);
       if (!enabled) exit();
     }
     gyro.addEventListener('gyroscope-updated', sync);
     sync();
     return () => gyro.removeEventListener('gyroscope-updated', sync);
-  }, [viewerRef, exit]);
+  }, [viewerRef, exit, cameraTest]);
 
   // Keep the exit gesture inside the viewer even in native fullscreen.
   if (!host) return null;
   return createPortal(permission
     ? <Surface viewerRef={viewerRef} links={links} exit={exit} permission={permission} />
+    : cameraTest ? <button className="clean-eye camera-test-trigger" type="button"
+        onClick={() => { setPermission('camera'); onEnter(); }}>Test kamery</button>
     : <button className="clean-eye" type="button" aria-label="Skryť ovládanie" title="Čistý režim"
-        onClick={() => { setPermission(cameraTest ? 'camera' : allowMotion()); onEnter(); }}>
+        onClick={() => { setPermission(allowMotion()); onEnter(); }}>
         <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor"
           strokeWidth="1.65" aria-hidden="true">
           <path d="M2 12Q12 -3 22 12Q12 27 2 12Z"/><circle cx="12" cy="12" r="3.3"/>

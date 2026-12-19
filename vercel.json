@@ -1,4 +1,5 @@
 {
+  "rewrites": [{ "source": "/camera-test", "destination": "/index.html" }],
   "headers": [
     {
       "source": "/zoom/detect.js",

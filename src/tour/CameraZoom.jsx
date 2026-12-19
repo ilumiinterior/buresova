@@ -2,7 +2,9 @@
 
 export default function CameraZoom({ viewerRef, busy, exit, setCamera }) {
   const iframe = useRef(null);
+  const readout = useRef(null);
   const [active, setActive] = useState(false);
+  const [unavailable, setUnavailable] = useState(false);
 
   useLayoutEffect(() => {
     const frame = iframe.current;
@@ -12,6 +14,7 @@ export default function CameraZoom({ viewerRef, busy, exit, setCamera }) {
     const controller = new AbortController();
     let animation;
     let enabled = false;
+    const timeout = setTimeout(() => setUnavailable(true), 10000);
 
     function restore() {
       cancelAnimationFrame(animation);
@@ -27,6 +30,8 @@ export default function CameraZoom({ viewerRef, busy, exit, setCamera }) {
       if (event.origin !== location.origin || event.source !== frame.contentWindow) return;
       const data = event.data;
       if (data === 'model') {
+        clearTimeout(timeout);
+        setUnavailable(false);
         // Load the public model before camera access. The frame cannot fetch data.
         try {
           const response = await fetch('zoom/facefinder.bin', { signal: controller.signal });
@@ -52,6 +57,11 @@ export default function CameraZoom({ viewerRef, busy, exit, setCamera }) {
           if (busy.current) return;
           const p = Math.min(1, Math.max(0, (time - start) / 115));
           viewer.zoom(from + (to - from) * p);
+          if (readout.current) {
+            const actual = viewer.dataHelper.zoomLevelToFov(viewer.getZoomLevel());
+            const scale = Math.tan(half) / Math.tan(actual * Math.PI / 360);
+            readout.current.textContent = scale.toFixed(2).replace('.', ',') + '×';
+          }
           if (p < 1) animation = requestAnimationFrame(step);
         }
         animation = requestAnimationFrame(step);
@@ -62,6 +72,7 @@ export default function CameraZoom({ viewerRef, busy, exit, setCamera }) {
     window.addEventListener('pagehide', close);
     document.addEventListener('visibilitychange', visibility);
     return () => {
+      clearTimeout(timeout);
       controller.abort();
       window.removeEventListener('message', receive);
       window.removeEventListener('pagehide', close);
@@ -71,8 +82,15 @@ export default function CameraZoom({ viewerRef, busy, exit, setCamera }) {
     };
   }, [busy, exit, setCamera, viewerRef]);
 
-  return <iframe ref={iframe} src="zoom/consent.html" title="Priblíženie prednou kamerou"
+  return <>
+    {active && <span className="camera-test-scale" ref={readout}>1,00×</span>}
+    {unavailable && <div className="camera-test-error" role="alert">
+      Okno kamery sa nenačítalo.
+      <button onClick={exit}>Späť do prehliadky</button>
+    </div>}
+    <iframe ref={iframe} src="zoom/consent.html" title="Priblíženie prednou kamerou"
     allow="camera 'self'; microphone 'none'" tabIndex={active ? -1 : 0}
     style={{ position:'absolute', inset:0, width:'100%', height:'100%', border:0,
-      zIndex:1001, pointerEvents:active ? 'none' : 'auto', background:'transparent' }} />;
+      zIndex:1001, pointerEvents:active ? 'none' : 'auto', background:'transparent' }} />
+  </>;
 }
