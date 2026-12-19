@@ -1,0 +1,43 @@
+{
+  "landingEnabled": true,
+  "defaultTourSrc": "tours/demo/tour.json",
+  "mainSiteUrl": "https://google.com",
+  "brand": {
+    "name": "Ilumi Interior",
+    "logo": "ilumi_logo.png"
+  },
+  "background": {
+    "type": "color",
+    "color": "#000000",
+    "image": ""
+  },
+  "theme": {
+    "headerBg": "#000000",
+    "accent": "#ababab",
+    "cardBg": "#000000",
+    "cardText": "#000000",
+    "textColor": "#1d2733"
+  },
+  "logoHeight": 120,
+  "font": "'Montserrat', system-ui, sans-serif",
+  "blocks": [
+    {
+      "type": "carousel",
+      "slides": []
+    },
+    {
+      "type": "cards",
+      "title": "Kúpeľňa",
+      "titleColor": "#ffffff",
+      "items": [
+        {
+          "id": "byt-3",
+          "title": "Byt 3",
+          "meta": "4-izbový · 102 m²",
+          "image": "4.webp",
+          "tourSrc": "tours/demo/tour.json"
+        }
+      ]
+    }
+  ]
+}

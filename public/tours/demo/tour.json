@@ -1,0 +1,151 @@
+{
+  "name": "Vzorový byt",
+  "startNodeId": "umyvadlo",
+  "tiles": [
+    {
+      "id": "original",
+      "label": "Lea Ceramiche Nextone- dark",
+      "suffix": ""
+    },
+    {
+      "id": "tiles",
+      "label": "Marca Corona - Arkystyle Clay",
+      "suffix": "_fosil"
+    },
+    {
+      "id": "rezim-1797689465855",
+      "label": "Sintesi SOFT taupe",
+      "suffix": "_sintesi"
+    }
+  ],
+  "materials": [
+    {
+      "id": "den",
+      "label": "Tmavo hnedá",
+      "suffix": ""
+    },
+    {
+      "id": "svetla",
+      "label": "Taupe",
+      "suffix": "_taupe"
+    },
+    {
+      "id": "rezim-1797682962595",
+      "label": "Onyxovo šedá",
+      "suffix": "_onyx"
+    },
+    {
+      "id": "rezim-1797684693207",
+      "label": "Kamenná šedá",
+      "suffix": "_kamena"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "sprchovy-kut",
+      "name": "Sprchový kút",
+      "panorama": "hneda_2.webp",
+      "infos": [
+        {
+          "id": "i-1797681902706",
+          "yaw": 6.164,
+          "pitch": -0.0568,
+          "title": "Vykurovacia rohož",
+          "text": "Vykurovacia rohož pod obkladom namiesto elektrického radiátoru"
+        },
+        {
+          "id": "i-1797682011140",
+          "yaw": 3.1441,
+          "pitch": 0.3429,
+          "title": "Sprcha",
+          "text": "Hansgrohe Pulsify S",
+          "link": "https://www.hansgrohe.sk/articledetail-pulsify-s-dizajnova-sprchova-s-prava-260-1jet-s-termostatom-ecostat-comfort-s-a-zakladnym-telesom-ibox-universal-2-24624000"
+        },
+        {
+          "id": "i-1797682711831",
+          "yaw": 3.3603,
+          "pitch": -0.1206,
+          "title": "Poličky",
+          "text": "Odnímateľné poličky (tónované sklo alebo kov) - musia byť vyberateľné kvôli údržbe LED pásov"
+        }
+      ],
+      "links": [
+        {
+          "nodeId": "umyvadlo",
+          "yaw": 1.1919,
+          "pitch": -0.9466
+        }
+      ]
+    },
+    {
+      "id": "umyvadlo",
+      "name": "Umývadlo",
+      "panorama": "hneda_1.webp",
+      "infos": [
+        {
+          "id": "i-1797681789748",
+          "yaw": 1.6496,
+          "pitch": -0.5874,
+          "title": "Batéria",
+          "text": "Hansgrohe Tecturis S",
+          "link": "https://www.hansgrohe.sk/articledetail-tecturis-s-pakova-umyvadlova-bat-ria-pod-omietku-montaz-na-stenu-ecosmart-s-vytokom-22-5-cm-73351000"
+        },
+        {
+          "id": "i-1797681870104",
+          "yaw": 1.624,
+          "pitch": -0.8155,
+          "title": "Umývadlo",
+          "text": "Laufen Meda 80 cm",
+          "link": "https://www.laufen.sk/produkty/umyvadlo-brusena-spodna-cast-umyvadla-H816117...1041?sku=H8161170001041"
+        },
+        {
+          "id": "i-1797682588631",
+          "yaw": 0.8705,
+          "pitch": -0.0242,
+          "title": "LED pás",
+          "text": "LED pás na rovnomerné osvetlenie tváre 15W/m"
+        }
+      ],
+      "links": [
+        {
+          "nodeId": "pracka",
+          "yaw": 2.9337,
+          "pitch": -0.7724
+        },
+        {
+          "nodeId": "sprchovy-kut",
+          "yaw": 5.1786,
+          "pitch": -1.0693
+        }
+      ]
+    },
+    {
+      "id": "pracka",
+      "name": "Pračka",
+      "panorama": "hneda_3.webp",
+      "infos": [
+        {
+          "id": "i-1797681660994",
+          "yaw": 3.4357,
+          "pitch": -0.4652,
+          "title": "Dvierka",
+          "text": "Otočno zásuvné dvierka"
+        },
+        {
+          "id": "i-1797681685474",
+          "yaw": 2.7417,
+          "pitch": -0.5483,
+          "title": "Napájanie",
+          "text": "Voda + zásuvky z boku pre jednoduchšiu manipuláciu pri servise"
+        }
+      ],
+      "links": [
+        {
+          "nodeId": "umyvadlo",
+          "yaw": 1.492,
+          "pitch": -1.1692
+        }
+      ]
+    }
+  ]
+}

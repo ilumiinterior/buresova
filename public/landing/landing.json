@@ -1,0 +1,150 @@
+{
+  "landingEnabled": true,
+  "defaultTourSrc": "tours/demo/tour.json",
+  "mainSiteUrl": "https://google.com",
+  "brand": {
+    "name": "Ilumi Interior",
+    "logo": "ilumi_logo.png"
+  },
+  "background": {
+    "type": "color",
+    "color": "#000000",
+    "image": ""
+  },
+  "theme": {
+    "headerBg": "#000000",
+    "accent": "#ababab",
+    "cardBg": "#000000",
+    "cardText": "#000000",
+    "textColor": "#1d2733"
+  },
+  "logoHeight": 120,
+  "font": "'Montserrat', system-ui, sans-serif",
+  "blocks": [
+    {
+      "type": "carousel",
+      "slides": [
+        {
+          "image": "landing/1.webp"
+        },
+        {
+          "image": "landing/2.webp"
+        },
+        {
+          "image": "landing/3.webp"
+        },
+        {
+          "image": "landing/4.webp"
+        },
+        {
+          "image": "landing/6.webp"
+        },
+        {
+          "image": "landing/7.webp"
+        },
+        {
+          "image": "landing/7_2.webp"
+        },
+        {
+          "image": "landing/7_3.webp"
+        },
+        {
+          "image": "landing/7_4.webp"
+        },
+        {
+          "image": "landing/8.webp"
+        },
+        {
+          "image": "landing/9.webp"
+        },
+        {
+          "image": "landing/10.webp"
+        },
+        {
+          "image": "landing/11.webp"
+        },
+        {
+          "image": "landing/12.webp"
+        },
+        {
+          "image": "landing/13.webp"
+        },
+        {
+          "image": "landing/14.webp"
+        },
+        {
+          "image": "landing/15.webp"
+        },
+        {
+          "image": "landing/16.webp"
+        },
+        {
+          "image": "landing/17.webp"
+        },
+        {
+          "image": "landing/18.webp"
+        },
+        {
+          "image": "landing/19.webp"
+        },
+        {
+          "image": "landing/20.webp"
+        },
+        {
+          "image": "landing/21.webp"
+        },
+        {
+          "image": "landing/22.webp"
+        },
+        {
+          "image": "landing/23.webp"
+        },
+        {
+          "image": "landing/24.webp"
+        },
+        {
+          "image": "landing/25.webp"
+        },
+        {
+          "image": "landing/26.webp"
+        },
+        {
+          "image": "landing/27.webp"
+        },
+        {
+          "image": "landing/28.webp"
+        },
+        {
+          "image": "landing/29.webp"
+        }
+      ]
+    },
+    {
+      "type": "cards",
+      "title": "360° Prehliadka",
+      "titleColor": "#ffffff",
+      "items": [
+        {
+          "id": "byt-3",
+          "title": "Byt 3",
+          "meta": "4-izbový · 102 m²",
+          "image": "4.webp",
+          "tourSrc": "tours/demo/tour.json"
+        }
+      ]
+    },
+    {
+      "type": "docs",
+      "title": "Projekt",
+      "titleColor": "#ffffff",
+      "items": [
+        {
+          "id": "doc-ms6ancu2-10",
+          "label": "Dokument 1",
+          "file": "Elektroinštalácie.pdf",
+          "image": "elektro.webp"
+        }
+      ]
+    }
+  ]
+}
