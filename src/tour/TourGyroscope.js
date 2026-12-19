@@ -1,7 +1,7 @@
 import { events } from '@photo-sphere-viewer/core';
 import { GyroscopePlugin } from '@photo-sphere-viewer/gyroscope-plugin';
 
-const sensitivity = 0.65;
+const sensitivity = 0.9;
 const limitPitch = angle => Math.max(-Math.PI / 2, Math.min(Math.PI / 2, angle));
 const angleDelta = angle => Math.atan2(Math.sin(angle), Math.cos(angle));
 
@@ -40,6 +40,6 @@ export class TourGyroscope extends GyroscopePlugin {
       }
       this.previous = sample;
     }
-    this.viewer.dynamics.position.goto(this.target, 2);
+    this.viewer.dynamics.position.goto(this.target, 3);
   }
 }
