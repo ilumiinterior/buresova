@@ -1,0 +1,28 @@
+﻿<!doctype html>
+<html lang="sk">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src 'none'; script-src 'self'; worker-src 'self'; style-src 'unsafe-inline'; media-src blob:; form-action 'none'; base-uri 'none'">
+<title>Priblíženie pohybom telefónu</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;color:white;font:15px/1.5 system-ui}
+main{height:100dvh;display:grid;place-items:center;overflow:auto;background:#120d097d;padding:16px}
+main[hidden]{display:none}
+section{width:min(100%,360px);padding:24px;background:#211e1af7;border-radius:22px}
+h1{font-size:21px;margin:0}
+p{color:#e6ded6}
+button{border:none;background:none;color:white;width:100%;padding:13px;font:600 14px system-ui;cursor:pointer;border-radius:28px}
+#start{background:#fffaf1;color:#221c18}
+button:disabled{opacity:.6}
+</style>
+<main><section>
+<h1>Priblíženie pohybom</h1>
+<p>Predná kamera odhadne vzdialenosť tváre iba na ovládanie zoomu. Obraz sa spracuje v telefóne. Neukladá sa ani neodosiela.</p>
+<p id="note" role="status">Telefón drž pred tvárou. Vzdialením priblížiš záber. Podržaním prsta režim aj kameru vypneš.</p>
+<button id="start" disabled>Zapnúť prednú kameru</button>
+<button id="skip">Pokračovať bez kamery</button>
+<button id="close">Späť</button>
+</section></main>
+<script src="camera.js"></script>
+</html>

@@ -3,6 +3,9 @@ import { createPortal } from 'react-dom';
 import { aimedLink } from './aimedLink.js';
 import { allowMotion, startMotionZoom } from './motionZoom.js';
 import './cleanMode.css';
+import CameraZoom from './CameraZoom.jsx';
+
+const cameraTest = new URLSearchParams(location.search).get('cameraZoom') === '1';
 
 export default function CleanMode({ viewerRef, links, onEnter }) {
   const [host, setHost] = useState(null);
@@ -28,7 +31,7 @@ export default function CleanMode({ viewerRef, links, onEnter }) {
   return createPortal(permission
     ? <Surface viewerRef={viewerRef} links={links} exit={exit} permission={permission} />
     : <button className="clean-eye" type="button" aria-label="Skryť ovládanie" title="Čistý režim"
-        onClick={() => { setPermission(allowMotion()); onEnter(); }}>
+        onClick={() => { setPermission(cameraTest ? 'camera' : allowMotion()); onEnter(); }}>
         <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor"
           strokeWidth="1.65" aria-hidden="true">
           <path d="M2 12Q12 -3 22 12Q12 27 2 12Z"/><circle cx="12" cy="12" r="3.3"/>
@@ -39,6 +42,7 @@ export default function CleanMode({ viewerRef, links, onEnter }) {
 const reminder = 'Podržaním prsta zobrazíš ovládanie.';
 const debugMotion = new URLSearchParams(location.search).get('motionTest') === '1';
 function Surface({ viewerRef, links, exit, permission }) {
+  const [camera, setCamera] = useState(permission === 'camera');
   const [reading, setReading] = useState('Čakám na povolenie');
   const [hint, setHint] = useState('Namier telefón a ťukni pre presun. ' + reminder);
   const [point, setPoint] = useState(null);
@@ -49,6 +53,7 @@ function Surface({ viewerRef, links, exit, permission }) {
   const hideHint = useRef(null);
 
   useEffect(() => {
+    if (permission === 'camera') return;
     const viewer = viewerRef.current;
     const zoom = startMotionZoom(viewer, permission, () => busy.current || !!press.current,
       debugMotion ? setReading : null);
@@ -123,12 +128,15 @@ function Surface({ viewerRef, links, exit, permission }) {
     }
   }
 
-  return <div className="clean-surface" onPointerDown={down} onPointerMove={move}
+  return <>
+  {camera && <CameraZoom viewerRef={viewerRef} busy={busy} exit={exit} setCamera={setCamera} />}
+  <div className="clean-surface" onPointerDown={down} onPointerMove={move}
     onPointerUp={up} onPointerCancel={cancel} onLostPointerCapture={cancel}
     onContextMenu={e => e.preventDefault()}>
     {(debugMotion || hint) && <div role="status">{debugMotion ? reading : hint}</div>}
     {point && <svg style={point} width="70" height="70" aria-hidden="true">
       <circle cx="35" cy="35" r="31" pathLength="1" />
     </svg>}
-  </div>;
+  </div>
+  </>;
 }
