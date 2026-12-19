@@ -1,13 +1,14 @@
-﻿// Match a brief push followed by braking, not a running estimate of position.
+﻿// Trigger on the first axial impulse. Braking belongs to the same gesture.
 export function gestureDetector() {
-  let pulse, last, ignoreUntil = 0, sign = 1, baseline;
+  let armed = true, quietSince;
+  let last, ignoreUntil = 0, sign = 1, baseline;
   return function detect(event, now, angle = 0) {
     const { acceleration: a, accelerationIncludingGravity: g, rotationRate: r } = event;
     const dt = Math.min(0.08, (now - last) / 1000);
     if (last == null || now - last > 180 || now <= last) {
       baseline = g?.z;
       last = now;
-      pulse = null;
+      quietSince = undefined;
       return;
     }
     last = now;
@@ -30,25 +31,25 @@ export function gestureDetector() {
     const z = -sign * (linear && a.z !== 0 ? a.z : residual);
     if (Math.hypot(r?.alpha || 0, r?.beta || 0, r?.gamma || 0) > 50 ||
         Math.hypot(a?.x || 0, a?.y || 0) > Math.max(2, Math.abs(z) * 1.3) || Math.abs(z) > 14) {
-      ignoreUntil = now + 120;
+      ignoreUntil = Math.max(ignoreUntil, now + 120);
       baseline = g?.z;
-      pulse = null;
+      quietSince = undefined;
+      return;
     }
-    if (now < ignoreUntil) return;
-    if (pulse && now - pulse.start > 950) pulse = null;
-    if (!pulse) {
-      if (Math.abs(z) < 0.42) return;
-      pulse = { start: now, direction: Math.sign(z), push: 0, brake: 0 };
+    if (!armed) {
+      if (Math.abs(z) < 0.32) {
+        quietSince ??= now;
+        if (now - quietSince >= 90 && now >= ignoreUntil) armed = true;
+      } else {
+        quietSince = undefined;
+      }
+      return;
     }
-    const speed = z * pulse.direction * dt;
-    if (speed > 0) pulse.push += speed;
-    else pulse.brake -= speed;
-    if (pulse.brake < 0.045) return;
-    const valid = pulse.push >= 0.085 && now - pulse.start >= 80;
-    const direction = pulse.direction;
-    pulse = null;
-    ignoreUntil = now + 300;
-    if (valid) return direction;
+    if (now < ignoreUntil || Math.abs(z) < 0.55) return;
+    armed = false;
+    quietSince = undefined;
+    ignoreUntil = now + 650;
+    return Math.sign(z);
   };
 }
 
