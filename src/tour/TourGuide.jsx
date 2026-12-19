@@ -1,13 +1,18 @@
 ﻿import { useEffect, useRef, useState } from 'react';
 import './guide.css';
+import Subtitles from '../site/Subtitles.jsx';
 
 const seenKey = 'ilumi:buresova:tour-guide';
 const cues = [
-  [3.35, 'arrows', 'Pohyb medzi zábermi'],
-  [6.25, 'brush', 'Materiály a obklady'],
-  [8.64, 'photo', 'Fotografia bez ovládacích prvkov'],
-  [12.46, 'ruler', 'Rozmery prvkov'],
-  [Infinity, 'info', 'Informačné body'],
+  [1.32, 'arrows', 'Vo virtuálnej prehliadke'],
+  [3.35, 'arrows', 'sa môžete pohybovať\npomocou šípok.'],
+  [4.85, 'brush', 'Vpravo hore si môžete meniť'],
+  [6.25, 'brush', 'materiály a obklady,'],
+  [8.64, 'photo', 'vytvárať fotografie\naktuálneho pohľadu,'],
+  [10.72, 'ruler', 'zobraziť rozmery\njednotlivých prvkov,'],
+  [12.46, 'ruler', 'teda, ak som ich zakótoval,'],
+  [14.45, 'info', 'a prostredníctvom\ninformačných bodov'],
+  [Infinity, 'info', 'sa dozviete viac o návrhu.'],
 ];
 
 export default function TourGuide({ viewerRef, autoAudio, hasDimensions }) {
@@ -81,12 +86,12 @@ export default function TourGuide({ viewerRef, autoAudio, hasDimensions }) {
 
   const label = cue ? 'Preskočiť návod' : 'Prehrať hlasový návod';
   return (
-    <div className="tour-guide" ref={button} data-step={cue?.[1]}>
+    <div className="tour-guide" ref={button} data-step={cue?.[1] === 'ruler' && !hasDimensions ? undefined : cue?.[1]}>
       <button type="button" className="tour-back" title={label} aria-label={label}
         onClick={() => control.current?.()}>{cue ? '×' : '?'}</button>
+      {cue && <Subtitles line={cue[2]} />}
       {cue && <button type="button" className="guide-caption" onClick={() => control.current?.()}>
-        <span>{cue[1] === 'ruler' && !hasDimensions ? 'Kóty len pri zameraných prvkoch' : cue[2]}</span>
-        <small>Preskočiť</small>
+        Preskočiť
       </button>}
       {notice && <span className="guide-caption" role="status">{notice}</span>}
     </div>

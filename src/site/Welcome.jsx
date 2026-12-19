@@ -1,5 +1,18 @@
 ﻿import { useEffect, useRef, useState } from 'react';
 import './welcome.css';
+import Subtitles from './Subtitles.jsx';
+
+const captions = [
+  [2.05, 'Ahojte. To som ja, Jakub.'],
+  [3.68, 'Vítam vás na našej\nstránke projektu,'],
+  [5.92, 'kde budete mať všetko\nna jednom mieste.'],
+  [7.85, 'Pripravil som pre vás\nvizualizácie,'],
+  [9.31, 'virtuálnu prehliadku,'],
+  [11, 'výkresovú dokumentáciu.'],
+  [12.69, 'A ak tu ešte všetko nevidíte,'],
+  [14.93, 'tak na nich pracujem\na postupne tu pribudnú.'],
+  [16.66, 'Prajem príjemnú prehliadku.'],
+];
 
 // Image, start time, vertical crop, camera start/end [scale, x%, y%].
 const shots = [
@@ -16,6 +29,7 @@ export default function Welcome({ font, onStart, onFinish }) {
   const [started, start] = useState(false);
   const [paused, pause] = useState(false);
   const [muted, mute] = useState(false);
+  const [line, setLine] = useState('');
   const [failed, fail] = useState(false);
 
   useEffect(() => {
@@ -33,6 +47,7 @@ export default function Welcome({ font, onStart, onFinish }) {
     let frame;
     function tick() {
       const t = sound.currentTime;
+      setLine(captions.find(([end]) => t < end)?.[1] ?? '');
       const duration = sound.duration || 17.03;
       const dissolve = 0.60;
       layers.forEach((layer, i) => {
@@ -96,6 +111,7 @@ export default function Welcome({ font, onStart, onFinish }) {
         <button onClick={() => mute(!muted)}>{muted ? 'Zapnúť zvuk' : 'Stíšiť'}</button>
       </div>}
       <button className="film-skip" onClick={finish}>{started ? 'Preskočiť' : 'Priamo do 360° prehliadky'} <span>→</span></button>
+      {started && <Subtitles key={String(muted)} line={line} muted={muted} />}
       {started && <div className="film-progress" />}
     </dialog>
   );

@@ -96,7 +96,7 @@ export default function App() {
         }} />
       )}
       {activeTour ? (
-        <div className="app-tour">
+        <div className="app-tour" style={{ '--subtitle-font': landing.font }}>
           <Tour src={activeTour} edit={edit} guideAudio={guideAudio} />
           <div className="app-topbar">
             {landing.landingEnabled && (
