@@ -5,10 +5,60 @@
 //  - nastaviť štartovaciu miestnosť,
 //  - exportovať tour.json.
 
-import { panoramaMode, withSuffix } from './tourData.js';
+import { infoSelection, infoVisible, panoramaMode, withSuffix } from './tourData.js';
+
+function InfoVisibility({ tour, node, selection, info, onChange }) {
+  const { visibility } = info;
+  const by = visibility?.by || '';
+  const categories = { tiles: 'Obklady', materials: 'Materiály', variants: 'Svetelné režimy', files: 'Súbory 360°' };
+  const options = by === 'files' ? [] : tour[by] || [];
+  if (by === 'files') {
+    const modes = list => list.length ? list : [null];
+    const files = new Set();
+    for (const light of modes(tour.variants)) {
+      for (const material of modes(tour.materials)) {
+        for (const tile of modes(tour.tiles)) {
+          files.add(withSuffix(node.panorama, (light?.suffix || '') + (material?.suffix || '') + (tile?.suffix || '')));
+        }
+      }
+    }
+    files.forEach(id => options.push({ id, label: id }));
+  }
+  return (
+    <div className="info-visibility">
+      <label>Zobraziť v tomto zábere
+        <select value={by} onChange={e => {
+          const key = e.target.value;
+          onChange(key ? { by: key, values: [selection[key]] } : undefined);
+        }}>
+          <option value="">Všetky verzie</option>
+          {Object.entries(categories).map(([key, label]) =>
+            (key === 'files' || tour[key].length > 0 || by === key) &&
+            <option key={key} value={key}>{label}</option>)}
+        </select>
+      </label>
+      {visibility && <>
+        <div className="info-options">
+          {options.map(({ id, label }) => (
+            <label key={id} className="ilumi-editor__check">
+              <input type="checkbox" checked={visibility.values.includes(id)}
+                onChange={e => onChange({ by, values: e.target.checked
+                  ? [...visibility.values, id] : visibility.values.filter(value => value !== id) })} />
+              {label}{id === selection[by] && ' • aktuálne'}
+            </label>
+          ))}
+        </div>
+        <small>{!options.some(o => visibility.values.includes(o.id))
+          ? 'Nič nie je vybrané. Bod sa nikde nezobrazí.'
+          : infoVisible(info, selection) ? 'Platí pre aktuálnu verziu.' : 'V aktuálnej verzii je bod skrytý.'}</small>
+      </>}
+    </div>
+  );
+}
 import { useState } from 'react';
 
 export default function Editor({
+  dimensionEditor,
   tour,
   currentNodeId,
   placingTarget,
@@ -49,6 +99,7 @@ export default function Editor({
 
   // --- INFO body aktuálneho záberu ---
   const infos = currentNode?.infos || [];
+  const selection = currentNode && infoSelection(tour, currentNode, activeVariant, activeMaterial, activeTile);
   const updateInfo = (i, patch) =>
     onSetInfos(currentNodeId, infos.map((f, idx) => (idx === i ? { ...f, ...patch } : f)));
   const removeInfo = (i) => onSetInfos(currentNodeId, infos.filter((_, idx) => idx !== i));
@@ -220,15 +271,23 @@ export default function Editor({
             <button type="button" onClick={onCancelPlacing}>Zrušiť</button>
           </div>
         ) : (
-          <button type="button" onClick={onStartPlacingInfo}>+ Umiestniť INFO bod</button>
+          <>
+            <button type="button" onClick={() => onStartPlacingInfo('all')}>+ Umiestniť INFO bod</button>
+            <button type="button" disabled={!currentNode} onClick={() => onStartPlacingInfo('special')}>
+              + Špeciálny INFO bod
+            </button>
+            <p>Špeciálny bod sa zobrazí len na aktuálnej 360°. Po umiestnení môžeš vybrať ďalšie verzie.</p>
+          </>
         )}
 
         {infos.map((f, i) => (
           <div className="ilumi-editor__card" key={f.id}>
             <div className="ilumi-editor__card-head">
-              {f.title || `Bod ${i + 1}`}
+              {f.visibility && 'Špeciálny · '}{f.title || `Bod ${i + 1}`}
               <button type="button" className="ilumi-editor__del" onClick={() => removeInfo(i)}>✕</button>
             </div>
+            <InfoVisibility tour={tour} node={currentNode} selection={selection} info={f}
+              onChange={visibility => updateInfo(i, { visibility })} />
             <input
               placeholder="Názov (napr. Sedačka)"
               value={f.title}
@@ -298,9 +357,10 @@ export default function Editor({
         </p>
       </section>
 
+      {dimensionEditor}
       {/* --- Export --- */}
       <section className="ilumi-editor__sec">
-        <h4>9 · Export</h4>
+        <h4>10 · Export</h4>
         <button type="button" className="ilumi-editor__export" onClick={onExport}>
           ⬇ Stiahnuť tour.json
         </button>

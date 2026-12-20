@@ -20,8 +20,9 @@ import PhotoButton from './PhotoButton.jsx';
 import CleanMode from './CleanMode.jsx';
 import TourGuide from './TourGuide.jsx';
 import Editor from './Editor.jsx';
+import { DimensionEditor, DimensionLayer } from './Dimensions.jsx';
 import CommentPanel from './CommentPanel.jsx';
-import { panoramaMode, loadTour, toPsvNode, toExportJson } from './tourData.js';
+import { infoSelection, infoVisible, panoramaMode, loadTour, toPsvNode, toExportJson } from './tourData.js';
 import arrowUrl from './arrow.svg';
 import './tour.css';
 
@@ -60,6 +61,8 @@ export default function Tour({ src, edit = false, guideAudio }) {
   const [infoOn, setInfoOn] = useState(true);
   const [activeInfo, setActiveInfo] = useState(null);
   const [placingInfo, setPlacingInfo] = useState(false);
+  const [dimensionsOn, setDimensionsOn] = useState(false);
+  const [draft, setDraft] = useState(null);
 
   // Prekreslí biele bodky aktuálnej scény. Cez refy, aby sa dala volať aj
   // z imperatívnych callbackov (napr. po prepnutí svetelného režimu).
@@ -74,7 +77,9 @@ export default function Tour({ src, edit = false, guideAudio }) {
     infoIdsRef.current.clear();
     if (!infoOnRef.current) return;
     const node = t.nodes.find((n) => n.id === nodeId);
-    (node?.infos || []).forEach((info) => {
+    if (!node) return;
+    const selection = infoSelection(t, node, variantRef.current, materialRef.current, tileRef.current);
+    node.infos.filter(info => infoVisible(info, selection)).forEach((info) => {
       const id = `info-${info.id}`;
       mp.addMarker({
         id,
@@ -99,7 +104,10 @@ export default function Tour({ src, edit = false, guideAudio }) {
       setMoving(false);
     };
     const close = e => {
-      if (e.key === 'Escape') setOpenMode(null);
+      if (e.key === 'Escape') {
+        setOpenMode(null);
+        setDraft(null);
+      }
     };
     window.addEventListener('pointerup', finish);
     window.addEventListener('pointercancel', finish);
@@ -136,6 +144,8 @@ export default function Tour({ src, edit = false, guideAudio }) {
         setTile(tileRef.current);
         setOpenMode(null);
         const startVariantObj = panoramaMode(data, startVariantId, materialRef.current, tileRef.current);
+        setDimensionsOn(false);
+        setDraft(null);
 
         const startId = data.startNodeId || data.nodes[0]?.id;
         viewer = new Viewer({
@@ -167,6 +177,7 @@ export default function Tour({ src, edit = false, guideAudio }) {
         vtRef.current = vt;
         setCurrentNodeId(startId);
         vt.addEventListener('node-changed', ({ node }) => {
+          if (node.id !== currentNodeIdRef.current) setDraft(null);
           setCurrentNodeId(node.id);
           setActiveInfo(null); // otvorený INFO bod pri prechode zavri
         });
@@ -203,6 +214,7 @@ export default function Tour({ src, edit = false, guideAudio }) {
     const t = tourRef.current;
     if (!viewer || !vt || !t) return;
     const variantObj = panoramaMode(t, variantId, materialId, tileId);
+    setActiveInfo(null);
     tileRef.current = tileId;
     setTile(tileId);
     materialRef.current = materialId;
@@ -227,26 +239,6 @@ export default function Tour({ src, edit = false, guideAudio }) {
     currentNodeIdRef.current = currentNodeId;
     refreshInfoMarkers();
   }, [tour, currentNodeId, infoOn, refreshInfoMarkers]);
-
-  // 3) EDIT: zachytenie kliku v 360° počas "placing" režimu (flag alebo INFO bod)
-  useEffect(() => {
-    const viewer = viewerRef.current;
-    if (!edit || (!placingTarget && !placingInfo) || !viewer) return;
-
-    const onClick = (e) => {
-      const { yaw, pitch } = e.data;
-      if (placingInfo) {
-        addInfo(currentNodeId, yaw, pitch);
-        setPlacingInfo(false);
-      } else {
-        addLink(currentNodeId, placingTarget, yaw, pitch);
-        setPlacingTarget(null);
-      }
-    };
-    viewer.addEventListener('click', onClick);
-    return () => viewer.removeEventListener('click', onClick);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [edit, placingTarget, placingInfo, currentNodeId]);
 
   // --- editačné operácie (menia React stav + tlačia do PSV pluginu) ---
 
@@ -289,7 +281,7 @@ export default function Tour({ src, edit = false, guideAudio }) {
       // predvolené poschodie = to, na ktorom stojí aktuálny pohľad (alebo prvé)
       const curFloor = prev.nodes.find((n) => n.id === currentNodeId)?.floor;
       const floor = curFloor || prev.floors[0]?.id || null;
-      const node = { id, name, panorama: file, floor, links: [] };
+      const node = { id, name, panorama: file, floor, links: [], infos: [], dimensions: [] };
       vtRef.current?.setNodes(
         [...prev.nodes, node].map((n) => toPsvNode(n, baseUrl, currentVariantObj())),
         prev.startNodeId || id,
@@ -396,16 +388,60 @@ export default function Tour({ src, edit = false, guideAudio }) {
     }));
   }, []);
 
-  const addInfo = useCallback((nodeId, yaw, pitch) => {
+  const addInfo = useCallback((nodeId, yaw, pitch, kind) => {
+    const tour = tourRef.current;
+    const node = tour.nodes.find(n => n.id === nodeId);
+    if (!node) return;
+    const info = { id: `i-${Date.now()}`, yaw, pitch, title: 'Nový bod', text: '', link: '' };
+    if (kind === 'special') {
+      const selection = infoSelection(tour, node, variantRef.current, materialRef.current, tileRef.current);
+      info.visibility = { by: 'files', values: [selection.files] };
+    }
     setTour((prev) => ({
       ...prev,
       nodes: prev.nodes.map((n) =>
         n.id === nodeId
-          ? { ...n, infos: [...(n.infos || []), { id: `i-${Date.now()}`, yaw, pitch, title: 'Nový bod', text: '', link: '' }] }
+          ? { ...n, infos: [...n.infos, info] }
           : n,
       ),
     }));
   }, []);
+
+  const placingDimension = edit && !!draft && !draft.end;
+  useEffect(() => {
+    const viewer = viewerRef.current;
+    if (!placingDimension || !viewer) return;
+    const capture = ({ data: { yaw, pitch } }) => {
+      const point = { yaw, pitch };
+      setDraft(d => {
+        if (!d || d.end) return d;
+        if (!d.start) return { ...d, start: point };
+        if (Math.hypot(yaw - d.start.yaw, pitch - d.start.pitch) < 0.001) return d;
+        return { ...d, end: point };
+      });
+    };
+    viewer.addEventListener('click', capture);
+    return () => viewer.removeEventListener('click', capture);
+  }, [placingDimension]);
+
+  // 3) EDIT: zachytenie kliku v 360° počas "placing" režimu (flag alebo INFO bod)
+  useEffect(() => {
+    const viewer = viewerRef.current;
+    if (!edit || (!placingTarget && !placingInfo) || !viewer) return;
+
+    const onClick = (e) => {
+      const { yaw, pitch } = e.data;
+      if (placingInfo) {
+        addInfo(currentNodeId, yaw, pitch, placingInfo);
+        setPlacingInfo(false);
+      } else {
+        addLink(currentNodeId, placingTarget, yaw, pitch);
+        setPlacingTarget(null);
+      }
+    };
+    viewer.addEventListener('click', onClick);
+    return () => viewer.removeEventListener('click', onClick);
+  }, [edit, placingTarget, placingInfo, currentNodeId, addInfo, addLink]);
 
   // Zmena zoznamu svetelných režimov (editor). defaultVariant držíme platný.
   const setVariants = useCallback((variants) => {
@@ -462,7 +498,7 @@ export default function Tour({ src, edit = false, guideAudio }) {
     tour?.floors?.find((f) => f.id === currentNode?.floor) || tour?.floors?.[0] || null;
 
   return (
-    <div className={`ilumi-tour ${edit ? 'is-edit' : moving ? 'is-moving' : ''}`}>
+    <div className={`ilumi-tour ${edit ? 'is-edit' : moving ? 'is-moving' : ''} ${placingDimension ? 'placing-dimension' : ''}`}>
       <div className="ilumi-tour__viewer" ref={containerRef}
         onPointerDownCapture={e => {
           if (e.target.closest('.psv-navbar, .clean-eye, .clean-surface')) return;
@@ -520,6 +556,22 @@ export default function Tour({ src, edit = false, guideAudio }) {
             <path d="M9 13 18.5 3.5a1.77 1.77 0 0 1 2.5 2.5L11.5 15.5M9 13c-2.5-.8-4.4.7-4.6 3.4C4.3 18 3.5 19 2 20c5.8 1.3 10.1-.3 9.5-4.5L9 13Z"/>
           </svg>
         </button>
+      )}
+      {!edit && !!currentNode?.dimensions.length && (
+        <button type="button" className={`ilumi-info-toggle tour-ruler ${dimensionsOn ? 'is-active' : ''}`}
+          aria-label="Kóty" title="Kóty" aria-pressed={dimensionsOn}
+          onClick={() => setDimensionsOn(on => !on)}>
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+            strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <g transform="rotate(-45 12 12)">
+              <rect x="2" y="7.5" width="20" height="9" rx="1.6" />
+              <path d="M6 7.5v3m4-3v4.5m4-4.5v3m4-3v4.5"/>
+            </g>
+          </svg>
+        </button>
+      )}
+      {currentNode && (edit || dimensionsOn) && (currentNode.dimensions.length > 0 || (edit && draft)) && (
+        <DimensionLayer viewerRef={viewerRef} items={currentNode.dimensions} draft={edit ? draft : null} />
       )}
       {!edit && currentNode && <PhotoButton viewerRef={viewerRef} />}
       {!edit && currentNode && <CleanMode viewerRef={viewerRef} links={currentNode.links}
@@ -607,13 +659,18 @@ export default function Tour({ src, edit = false, guideAudio }) {
 
       {edit && tour && (
         <Editor
+          dimensionEditor={currentNode && <DimensionEditor items={currentNode.dimensions}
+            draft={draft} setDraft={setDraft} disabled={!!placingTarget || !!placingInfo}
+            onChange={dimensions => setTour(prev => ({
+              ...prev, nodes: prev.nodes.map(n => n.id === currentNodeId ? { ...n, dimensions } : n),
+            }))} />}
           tour={tour}
           currentNodeId={currentNodeId}
           placingTarget={placingTarget}
           placingInfo={placingInfo}
           onAddNode={addNode}
-          onStartPlacing={setPlacingTarget}
-          onStartPlacingInfo={() => setPlacingInfo(true)}
+          onStartPlacing={id => { setDraft(null); setPlacingInfo(false); setPlacingTarget(id); }}
+          onStartPlacingInfo={kind => { setDraft(null); setPlacingTarget(null); setPlacingInfo(kind); }}
           onCancelPlacing={() => {
             setPlacingTarget(null);
             setPlacingInfo(false);

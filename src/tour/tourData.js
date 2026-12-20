@@ -80,6 +80,7 @@ export function normalizeTour(raw) {
     })),
     comment: normalizeComment(n.comment),
     // INFO body — biele bodky na komponentoch interiéru (sedačka, krb…).
+    dimensions: n.dimensions || [],
     infos: (n.infos || []).map((i, idx) => ({
       id: i.id || `i-${idx}`,
       yaw: Number(i.yaw) || 0,
@@ -87,6 +88,7 @@ export function normalizeTour(raw) {
       title: i.title || '',
       text: i.text || '',
       link: i.link || '',
+      ...(i.visibility ? { visibility: i.visibility } : {}),
     })),
     markers: n.markers || undefined,
   }));
@@ -187,6 +189,7 @@ export function toExportJson(tour) {
       ...(n.sphereCorrection ? { sphereCorrection: n.sphereCorrection } : {}),
       ...(n.floor ? { floor: n.floor } : {}),
       ...(n.comment ? { comment: exportComment(n.comment) } : {}),
+      ...(n.dimensions?.length ? { dimensions: n.dimensions } : {}),
       ...(n.infos?.length
         ? {
             infos: n.infos.map((i) => ({
@@ -196,6 +199,7 @@ export function toExportJson(tour) {
               ...(i.title ? { title: i.title } : {}),
               ...(i.text ? { text: i.text } : {}),
               ...(i.link ? { link: i.link } : {}),
+              ...(i.visibility ? { visibility: i.visibility } : {}),
             })),
           }
         : {}),
@@ -214,6 +218,19 @@ function exportComment(c) {
     ...(c.audio ? { audio: c.audio } : {}),
     ...(c.text ? { text: c.text } : {}),
   };
+}
+
+export function infoSelection(tour, node, light, material, tile) {
+  return {
+    variants: light,
+    materials: material,
+    tiles: tile,
+    files: withSuffix(node.panorama, panoramaMode(tour, light, material, tile).suffix),
+  };
+}
+
+export function infoVisible({ visibility }, selection) {
+  return !visibility || visibility.values.includes(selection[visibility.by]);
 }
 
 export function panoramaMode(tour, light, material, tile) {

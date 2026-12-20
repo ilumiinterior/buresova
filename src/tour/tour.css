@@ -280,6 +280,10 @@
   cursor: pointer;
 }
 .ilumi-editor__check input { flex: none; width: auto; }
+.info-visibility select { width: 100%; margin-top: 5px; }
+.info-options { max-height: 155px; overflow: auto; margin: 6px 0; }
+.info-options label { min-height: 30px; overflow-wrap: anywhere; }
+.info-visibility small { color: #efc39f; }
 
 /* textarea komentára */
 .ilumi-editor__textarea {
@@ -522,7 +526,19 @@
   width: 44px; height: 44px; display: grid; place-items: center; cursor: pointer;
 }
 .ilumi-info-toggle { position: absolute; top: 14px; right: 14px; z-index: 26; }
-.ilumi-info-toggle + .tour-brush { top: 66px; }
+.ilumi-info-toggle + .ilumi-info-toggle { top: 66px; }
+.ilumi-info-toggle + .tour-brush + .tour-ruler { top: 118px; }
+.dimension-layer { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 12; }
+.placing-dimension .psv-canvas { cursor: crosshair; }
+.placing-dimension :is(.psv-virtual-tour-link, .psv-marker) { visibility: hidden; }
+.dimension-editor form { display: grid; gap: 8px; margin-bottom: 8px; }
+.dimension-editor label, .dimension-row { display: flex; align-items: center; gap: 8px; margin-top: 6px; }
+.dimension-editor label { justify-content: space-between; font-size: 12px; }
+.dimension-editor label input { flex: 0 0 42%; padding: 0; cursor: pointer; }
+.dimension-row span { width: 12px; height: 12px; border-radius: 50%; }
+.dimension-row strong { margin-right: auto; }
+.dimension-row select { flex: 0 0 72px; }
+.dimension-row option { color: #222; }
 .ilumi-info-toggle.is-active, .mode-tab[aria-expanded=true] { background: #faf8f4; color: #27231f; }
 .ilumi-tour .psv-navbar {
   width: max-content; left: auto; right: 66px; overflow: hidden;
