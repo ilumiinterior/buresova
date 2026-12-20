@@ -3,24 +3,22 @@ import './welcome.css';
 import Subtitles from './Subtitles.jsx';
 
 const captions = [
-  [2.05, 'Ahojte. To som ja, Jakub.'],
-  [3.68, 'Vítam vás na našej\nstránke projektu,'],
-  [5.92, 'kde budete mať všetko\nna jednom mieste.'],
-  [7.85, 'Pripravil som pre vás\nvizualizácie,'],
-  [9.31, 'virtuálnu prehliadku,'],
-  [11, 'výkresovú dokumentáciu.'],
-  [12.69, 'A ak tu ešte všetko nevidíte,'],
-  [14.93, 'tak na nich pracujem\na postupne tu pribudnú.'],
-  [16.66, 'Prajem príjemnú prehliadku.'],
+  [1.50, 'Vítam vás na stránke projektu,'],
+  [3.78, 'kde budete mať všetko\nna jednom mieste.'],
+  [5.76, 'Pripravil som pre vás\nvizualizácie,'],
+  [7.18, 'virtuálnu prehliadku,'],
+  [8.86, 'výkresovú dokumentáciu.'],
+  [10.37, 'A ak tu ešte všetko nevidíte,'],
+  [12.80, 'tak na nich pracujem\na postupne tu pribudnú.'],
 ];
 
 // Image, start time, vertical crop, camera start/end [scale, x%, y%].
 const shots = [
   [2, 0, 62, [1, 0, 0], [1.23, -3, -8]],
-  [1, 5.59, 32, [1.26, 4, 10], [1.09, -2, -3]],
-  [4, 7.56, 54, [1.12, -5, 1], [1.24, 6, -4]],
-  [3, 9.02, 43, [1.22, 8, 3], [1.06, -2, 0]],
-  [2, 11, 70, [1.28, -6, -9], [1, 0, 0]],
+  [1, 3.48, 32, [1.26, 4, 10], [1.09, -2, -3]],
+  [4, 5.46, 54, [1.12, -5, 1], [1.24, 6, -4]],
+  [3, 6.88, 43, [1.22, 8, 3], [1.06, -2, 0]],
+  [2, 8.86, 70, [1.28, -6, -9], [1, 0, 0]],
 ];
 
 export default function Welcome({ font, onStart, onFinish }) {
@@ -48,7 +46,7 @@ export default function Welcome({ font, onStart, onFinish }) {
     function tick() {
       const t = sound.currentTime;
       setLine(captions.find(([end]) => t < end)?.[1] ?? '');
-      const duration = sound.duration || 17.03;
+      const duration = sound.duration || 13.27;
       const dissolve = 0.60;
       layers.forEach((layer, i) => {
         const elapsed = t - shots[i][1];
@@ -60,9 +58,9 @@ export default function Welcome({ font, onStart, onFinish }) {
         const [zoom, x, y] = from.map((v, j) => v + (to[j] - v) * p);
         layer.style.transform = 'translate3d(' + x + '%, ' + y + '%, 0) scale(' + zoom + ')';
       });
-      root.style.setProperty('--draw', 1 - clamp((t - 9.32) / 1.46));
+      root.style.setProperty('--draw', 1 - clamp((t - 7.18) / 1.52));
       root.style.setProperty('--progress', clamp(t / duration));
-      root.style.setProperty('--veil', 1-clamp((t - 14.93) / 1.55));
+      root.style.setProperty('--veil', 1-clamp((t - 11.49) / 1.51));
       frame = requestAnimationFrame(tick);
     }
     tick();
@@ -87,7 +85,7 @@ export default function Welcome({ font, onStart, onFinish }) {
   return (
     <dialog style={{ fontFamily: font }} ref={dialog} className={'welcome' + (started ? ' running' : '')}
       aria-label="Privítanie v projekte Burešova" onCancel={e => { e.preventDefault(); finish(); }}>
-      <audio ref={audio} src="intro/jakub.mp3?v=3" preload="none" muted={muted}
+      <audio ref={audio} src="intro/jakub.mp3?v=4" preload="none" muted={muted}
         onPause={() => pause(true)} onPlaying={() => pause(false)} onEnded={finish} />
       <div className="film" aria-hidden="true">
         {shots.map(([id,,y], i) => (started || !i) && (
@@ -105,7 +103,7 @@ export default function Welcome({ font, onStart, onFinish }) {
       {!started ? <div className="film-title">
         <span>Projekt</span>
         <h1>Burešova</h1>
-        <button onClick={play}><svg width="12" height="14" viewBox="0 0 12 14"><path fill="currentColor" d="M1 0L12 7 1 14Z"/></svg> Prehrať privítanie <small>0:17</small></button>
+        <button onClick={play}><svg width="12" height="14" viewBox="0 0 12 14"><path fill="currentColor" d="M1 0L12 7 1 14Z"/></svg> Prehrať privítanie <small>0:13</small></button>
       </div> : <div className="film-controls">
         <button onClick={() => paused ? play() : audio.current.pause()}>{failed ? 'Skúsiť znova' : paused ? 'Pokračovať' : 'Pauza'}</button>
         <button onClick={() => mute(!muted)}>{muted ? 'Zapnúť zvuk' : 'Stíšiť'}</button>
