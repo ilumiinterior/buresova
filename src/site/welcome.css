@@ -7,15 +7,32 @@
 }
 .welcome::backdrop { background: transparent }
 body:has(.welcome[open]) { overflow: hidden }
-.film, .film-shot, .film-shade { position: absolute; inset: 0 }
-.film { background: #291e17; opacity: var(--veil,1); overflow: hidden }
-.film-shot { opacity: 0 }
-.film-shot:first-child { opacity: 1 }
-.film-shot img, .film-shot svg {
-  position: absolute; inset: 0; width: 100%; height: 100%;
-  object-fit: cover; object-position: center var(--focus);
+.film, .film-scene, .film-finishes, .film-sphere, .film-trace, .film-paper, .film-detail, .film-shade {
+  position: absolute; inset: 0; overflow: hidden; pointer-events: none;
 }
-.film-shot svg { stroke-dasharray: 1; stroke-dashoffset: var(--draw,1); }
+.film { background: #291e17; opacity: var(--veil,1); overflow: hidden }
+.film-scene {
+  filter: grayscale(var(--sketch,0)) contrast(calc(1 + .85 * var(--sketch,0)));
+}
+.film-finishes { transform: scale(var(--push,1)); transform-origin: 50% 56% }
+.film-finishes img, .film-detail img {
+  position: absolute; inset: 0; width: 100%; height: 100%;
+  object-fit: cover; object-position: center 54%;
+}
+.film-finishes img:not(:first-child), .film-sphere { opacity: 0 }
+.film-paper { opacity: var(--paper,0); background: white }
+.film-trace {
+  opacity: var(--trace,0); mix-blend-mode: screen;
+  filter: grayscale(1) contrast(3) invert(1);
+}
+.film-plan {
+  width: 100%; height: 100%; object-fit: contain; object-position: center 40%;
+  transform: scale(var(--plan-zoom,1));
+  filter: grayscale(calc(1 - var(--ink,0))) contrast(calc(2 - var(--ink,0)));
+}
+.film-detail { opacity: var(--detail,0) }
+.film-detail img { transform: scale(var(--pull,1)); object-position: center 62% }
+.welcome.running .spoken-text { opacity: var(--veil,1) }
 .film-shade {
   background: linear-gradient(180deg,#100b0766,transparent 35%,#160e09a6 73%,#120c09eb);
   transition: opacity 1.4s;
@@ -41,11 +58,8 @@ body:has(.welcome[open]) { overflow: hidden }
 .film-controls { gap: 4px }
 .film-progress { position:absolute; bottom:0; width:100%; height:3px; background:white; transform-origin:left; transform:scaleX(var(--progress,0)) }
 .welcome-replay { position:absolute; right:14px; top:14px; z-index:55; border:1px solid #ffffff50 }
-@media (max-aspect-ratio:4/5) {
-  .film-shot img,.film-shot svg { width:80vh; width:80dvh; left:50%; transform:translateX(-50%) }
-}
-@media (min-aspect-ratio:4/5) {
-  .film-shot svg { height:125vw; top:var(--focus); transform:translateY(calc(-1 * var(--focus))) }
+@media (max-aspect-ratio: 6/5) {
+  .film-plan { width: 200%; transform-origin: 24% 40% }
 }
 @media (max-height:490px) {
   .film-title { bottom:24px }
@@ -57,4 +71,3 @@ body:has(.welcome[open]) { overflow: hidden }
   .film-title { animation: welcome-rise .85s ease-out both }
   @keyframes welcome-rise { from { opacity: 0; transform: translateY(24px) } }
 }
-@media (prefers-reduced-motion: reduce) { .film-shot { transform:none!important } }

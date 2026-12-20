@@ -86,7 +86,7 @@ export default function App() {
 
   if (!landing) return null; // krátke načítanie configu
 
-  const activeTour = tour || (playing || !landing.landingEnabled ? landing.defaultTourSrc : null);
+  const activeTour = tour || (!landing.landingEnabled ? landing.defaultTourSrc : null);
 
   return (
     <>
@@ -95,7 +95,6 @@ export default function App() {
           setGuideAudio(audio);
           setWelcome(false);
           setPlaying(false);
-          if (!tour && landing.landingEnabled) openTour(landing.defaultTourSrc);
         }} />
       )}
       {activeTour ? (
@@ -112,7 +111,7 @@ export default function App() {
             )}
           </div>
         </div>
-      ) : !welcome && (
+      ) : (!welcome || playing) && (
         <>
           {!edit && <button className="welcome-replay" style={{ fontFamily: landing.font }} onClick={() => setWelcome(true)}>▷ Privítanie</button>}
           <Landing
