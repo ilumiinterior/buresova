@@ -58,6 +58,152 @@
       "id": "sprchovy-kut",
       "name": "Sprchový kút",
       "panorama": "hneda_2.webp",
+      "dimensions": [
+        {
+          "id": "dim-1797761040343",
+          "value": 799,
+          "unit": "mm",
+          "color": "#ffffff",
+          "size": 30,
+          "opacity": 1,
+          "start": {
+            "yaw": 2.6654023425849322,
+            "pitch": -1.0751610610242035
+          },
+          "end": {
+            "yaw": 3.6438110749330597,
+            "pitch": -1.0797454915457796
+          }
+        },
+        {
+          "id": "dim-1797761082348",
+          "value": 2400,
+          "unit": "mm",
+          "color": "#ffffff",
+          "size": 30,
+          "opacity": 1,
+          "start": {
+            "yaw": 2.960180841741963,
+            "pitch": -0.9296938494706746
+          },
+          "end": {
+            "yaw": 2.961313118918226,
+            "pitch": 0.5823143016449919
+          }
+        },
+        {
+          "id": "dim-1797761105876",
+          "value": 350,
+          "unit": "mm",
+          "color": "#ffffff",
+          "size": 30,
+          "opacity": 1,
+          "start": {
+            "yaw": 3.4580494309970082,
+            "pitch": -0.11697370742558388
+          },
+          "end": {
+            "yaw": 3.465150446617234,
+            "pitch": 0.1627165062290623
+          }
+        },
+        {
+          "id": "dim-1797761131042",
+          "value": 350,
+          "unit": "mm",
+          "color": "#ffffff",
+          "size": 30,
+          "opacity": 1,
+          "start": {
+            "yaw": 3.4573784863391954,
+            "pitch": -0.11870307567158878
+          },
+          "end": {
+            "yaw": 3.4583219114152097,
+            "pitch": -0.37821823127473264
+          }
+        },
+        {
+          "id": "dim-1797761150227",
+          "value": 1100,
+          "unit": "mm",
+          "color": "#ffffff",
+          "size": 30,
+          "opacity": 1,
+          "start": {
+            "yaw": 3.456254442741634,
+            "pitch": -0.38507860655981063
+          },
+          "end": {
+            "yaw": 3.440246480276694,
+            "pitch": -0.9047109799012754
+          }
+        },
+        {
+          "id": "dim-1797761171815",
+          "value": 799,
+          "unit": "mm",
+          "color": "#ffffff",
+          "size": 30,
+          "opacity": 1,
+          "start": {
+            "yaw": 1.948399787765039,
+            "pitch": -1.2523986422852111
+          },
+          "end": {
+            "yaw": 0.7499841532591215,
+            "pitch": -1.1346245457479704
+          }
+        },
+        {
+          "id": "dim-1797761183120",
+          "value": 500,
+          "unit": "mm",
+          "color": "#ffffff",
+          "size": 30,
+          "opacity": 1,
+          "start": {
+            "yaw": 1.9448296470628004,
+            "pitch": -1.2488471976871205
+          },
+          "end": {
+            "yaw": 2.5901098466309436,
+            "pitch": -1.0595993038570288
+          }
+        },
+        {
+          "id": "dim-1797761200177",
+          "value": 2000,
+          "unit": "mm",
+          "color": "#ffffff",
+          "size": 30,
+          "opacity": 1,
+          "start": {
+            "yaw": 2.5691827567446643,
+            "pitch": -1.0692726249887823
+          },
+          "end": {
+            "yaw": 2.5806430894549925,
+            "pitch": 0.3199122342084755
+          }
+        },
+        {
+          "id": "dim-1797761229943",
+          "value": 944,
+          "unit": "mm",
+          "color": "#ffffff",
+          "size": 29,
+          "opacity": 1,
+          "start": {
+            "yaw": 5.651365837872542,
+            "pitch": -1.1710834476735932
+          },
+          "end": {
+            "yaw": 0.786364662820755,
+            "pitch": -1.115273580613986
+          }
+        }
+      ],
       "infos": [
         {
           "id": "i-1797681902706",
@@ -80,6 +226,14 @@
           "pitch": -0.1206,
           "title": "Poličky",
           "text": "Odnímateľné poličky (tónované sklo alebo kov) - musia byť vyberateľné kvôli údržbe LED pásov"
+        },
+        {
+          "id": "i-1797761532813",
+          "yaw": 2.2118,
+          "pitch": -0.4518,
+          "title": "Walk-in otočný",
+          "text": "Cersanit Mille - Pohyblivá bočná stena pre Walk-In",
+          "link": "https://www.sanitino.sk/cersanit-mille-pohybliva-bocna-stena-pre-walk-in-54x200-cm-cierna-cire-sklo-s161-012"
         }
       ],
       "links": [
@@ -94,6 +248,152 @@
       "id": "umyvadlo",
       "name": "Umývadlo",
       "panorama": "hneda_1.webp",
+      "dimensions": [
+        {
+          "id": "dim-1797760282311",
+          "value": 799,
+          "unit": "mm",
+          "color": "#ffffff",
+          "size": 30,
+          "opacity": 1,
+          "start": {
+            "yaw": 4.170492229575055,
+            "pitch": -1.3291388817019802
+          },
+          "end": {
+            "yaw": 5.704442604066708,
+            "pitch": -1.1860809818336255
+          }
+        },
+        {
+          "id": "dim-1797760304002",
+          "value": 500,
+          "unit": "mm",
+          "color": "#ffffff",
+          "size": 30,
+          "opacity": 1,
+          "start": {
+            "yaw": 4.155678136645313,
+            "pitch": -1.324540661077628
+          },
+          "end": {
+            "yaw": 3.535677805996449,
+            "pitch": -1.083064633304537
+          }
+        },
+        {
+          "id": "dim-1797760325529",
+          "value": 799,
+          "unit": "mm",
+          "color": "#ffffff",
+          "size": 30,
+          "opacity": 1,
+          "start": {
+            "yaw": 4.211814890772615,
+            "pitch": -1.315944766723601
+          },
+          "end": {
+            "yaw": 4.531129467597595,
+            "pitch": -0.8977472314336654
+          }
+        },
+        {
+          "id": "dim-1797760350662",
+          "value": 794,
+          "unit": "mm",
+          "color": "#ffffff",
+          "size": 30,
+          "opacity": 1,
+          "start": {
+            "yaw": 4.180991194518449,
+            "pitch": -1.3285817772352044
+          },
+          "end": {
+            "yaw": 1.8568086115302695,
+            "pitch": -1.231479783568048
+          }
+        },
+        {
+          "id": "dim-1797760369432",
+          "value": 900,
+          "unit": "mm",
+          "color": "#ffffff",
+          "size": 30,
+          "opacity": 1,
+          "start": {
+            "yaw": 2.368726236771027,
+            "pitch": -0.8043552553336548
+          },
+          "end": {
+            "yaw": 2.2226798560775314,
+            "pitch": -1.2038305568931302
+          }
+        },
+        {
+          "id": "dim-1797760384099",
+          "value": 800,
+          "unit": "mm",
+          "color": "#ffffff",
+          "size": 31,
+          "opacity": 1,
+          "start": {
+            "yaw": 1.0029610272197182,
+            "pitch": -0.9061821758938371
+          },
+          "end": {
+            "yaw": 2.371231846702834,
+            "pitch": -0.8089327310239063
+          }
+        },
+        {
+          "id": "dim-1797760402817",
+          "value": 1274,
+          "unit": "mm",
+          "color": "#ffffff",
+          "size": 30,
+          "opacity": 1,
+          "start": {
+            "yaw": 1.0510917293174542,
+            "pitch": -0.4915258692708697
+          },
+          "end": {
+            "yaw": 2.228938050202524,
+            "pitch": -0.45465116540357675
+          }
+        },
+        {
+          "id": "dim-1797760437823",
+          "value": 1750,
+          "unit": "mm",
+          "color": "#ffffff",
+          "size": 30,
+          "opacity": 1,
+          "start": {
+            "yaw": 2.7183244409962617,
+            "pitch": -1.0397025135409366
+          },
+          "end": {
+            "yaw": 2.7056443694449235,
+            "pitch": 0.1692228942445626
+          }
+        },
+        {
+          "id": "dim-1797761265763",
+          "value": 640,
+          "unit": "mm",
+          "color": "#ffffff",
+          "size": 30,
+          "opacity": 1,
+          "start": {
+            "yaw": 2.700437465445996,
+            "pitch": 0.7082920965738551
+          },
+          "end": {
+            "yaw": 2.707433000021704,
+            "pitch": 0.16647088247169917
+          }
+        }
+      ],
       "infos": [
         {
           "id": "i-1797681789748",
@@ -117,6 +417,82 @@
           "pitch": -0.0242,
           "title": "LED pás",
           "text": "LED pás na rovnomerné osvetlenie tváre 15W/m"
+        },
+        {
+          "id": "i-1797760483890",
+          "yaw": 0.097,
+          "pitch": -1.5026,
+          "title": "9 mm Obklad",
+          "text": "Lea Ceramiche - Nextone Dark 60x120",
+          "link": "https://www.leaceramiche.com/products/collection/nextone",
+          "visibility": {
+            "by": "files",
+            "values": [
+              "hneda_1.webp",
+              "hneda_1_taupe.webp",
+              "hneda_1_onyx.webp",
+              "hneda_1_kamena.webp"
+            ]
+          }
+        },
+        {
+          "id": "i-1797760712575",
+          "yaw": 5.045,
+          "pitch": -1.4834,
+          "title": "9 mm Obklad",
+          "text": "Marca Corona - Arkistyle Clay",
+          "link": "https://www.marcacorona.it/en/collections/marca-corona/arkistyle/arkistyle-fossil/#arkistyle-clay",
+          "visibility": {
+            "by": "files",
+            "values": [
+              "hneda_1_fosil.webp",
+              "hneda_1_taupe_fosil.webp",
+              "hneda_1_onyx_fosil.webp",
+              "hneda_1_kamena_fosil.webp"
+            ]
+          }
+        },
+        {
+          "id": "i-1797760802573",
+          "yaw": 5.8784,
+          "pitch": -1.4448,
+          "title": "9 mm Obklad",
+          "text": "Sintesi Ceramica - JUST Pearl",
+          "link": "https://www.sintesiceramica.it/collezione/j-u-s-t/",
+          "visibility": {
+            "by": "files",
+            "values": [
+              "hneda_1_sintesi.webp",
+              "hneda_1_taupe_sintesi.webp",
+              "hneda_1_onyx_sintesi.webp",
+              "hneda_1_kamena_sintesi.webp"
+            ]
+          }
+        },
+        {
+          "id": "i-1797760981729",
+          "yaw": 5.3863,
+          "pitch": -1.4867,
+          "title": "9 mm obklad",
+          "text": "Sintesi Ceramica - JUST Berkeley charcoal",
+          "link": "https://www.siko.sk/dlazba-sintesi-just-berkeley-charcoal-60x120-cm-mat-lesk-just21233/p/JUST21233",
+          "visibility": {
+            "by": "files",
+            "values": [
+              "hneda_1_sing.webp",
+              "hneda_1_taupe_sing.webp",
+              "hneda_1_onyx_sing.webp",
+              "hneda_1_kamena_sing.webp"
+            ]
+          }
+        },
+        {
+          "id": "i-1797761459412",
+          "yaw": 3.8875,
+          "pitch": -0.3229,
+          "title": "Walk-in ",
+          "text": "Cersanit Mille - Pohyblivá bočná stena pre Walk-In",
+          "link": "https://www.sanitino.sk/cersanit-mille-pohybliva-bocna-stena-pre-walk-in-54x200-cm-cierna-cire-sklo-s161-012"
         }
       ],
       "links": [
