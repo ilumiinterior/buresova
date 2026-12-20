@@ -14,6 +14,7 @@ import './App.css';
 import Welcome from './site/Welcome.jsx';
 
 function shouldWelcome() {
+  if (new URLSearchParams(location.search).get('landing') === '1') return false;
   if (new URLSearchParams(location.search).get('intro') === '1') return true;
   try { return !localStorage.getItem('ilumi:buresova:welcome'); } catch { return true; }
 }

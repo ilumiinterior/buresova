@@ -22,20 +22,121 @@
   "font": "'Montserrat', system-ui, sans-serif",
   "blocks": [
     {
+      "type": "text",
+      "text": "Vizualizácie",
+      "style": "heading",
+      "align": "center",
+      "color": "#ffffff"
+    },
+    {
       "type": "carousel",
-      "slides": []
+      "slides": [
+        {
+          "image": "1_1.webp",
+          "variants": [
+            {
+              "id": "sv-mxvq03oz-6",
+              "label": "Variant 1",
+              "image": "2_1.webp"
+            },
+            {
+              "id": "sv-mxvq08vw-7",
+              "label": "Variant 2",
+              "image": "3_1.webp"
+            },
+            {
+              "id": "sv-mxvq0d4p-8",
+              "label": "Variant 3",
+              "image": "4_1.webp"
+            }
+          ]
+        },
+        {
+          "image": "1_2.webp",
+          "variants": [
+            {
+              "id": "sv-mxvq19j8-10",
+              "label": "Variant 1",
+              "image": "2_2.webp"
+            },
+            {
+              "id": "sv-mxvq22c9-11",
+              "label": "Variant 2",
+              "image": "3_2.webp"
+            },
+            {
+              "id": "sv-mxvq2581-12",
+              "label": "Variant 3",
+              "image": "4_2.webp"
+            }
+          ]
+        },
+        {
+          "image": "1_3.webp",
+          "variants": [
+            {
+              "id": "sv-mxvq2hv1-14",
+              "label": "Variant 1",
+              "image": "2_3.webp"
+            },
+            {
+              "id": "sv-mxvq2lot-15",
+              "label": "Variant 2",
+              "image": "3_3.webp"
+            },
+            {
+              "id": "sv-mxvq2q1t-16",
+              "label": "Variant 3",
+              "image": "4_3.webp"
+            }
+          ]
+        },
+        {
+          "image": "1_4.webp",
+          "variants": [
+            {
+              "id": "sv-mxvqh2s7-18",
+              "label": "Variant 1",
+              "image": "2_4.webp"
+            },
+            {
+              "id": "sv-mxvqh7yh-19",
+              "label": "Variant 2",
+              "image": "3_4.webp"
+            },
+            {
+              "id": "sv-mxvqhdl7-20",
+              "label": "Variant 3",
+              "image": "4_4.webp"
+            }
+          ]
+        }
+      ]
     },
     {
       "type": "cards",
-      "title": "Kúpeľňa",
+      "title": "Kúpeľňa - Prehliadka",
       "titleColor": "#ffffff",
       "items": [
         {
           "id": "byt-3",
-          "title": "Byt 3",
-          "meta": "4-izbový · 102 m²",
-          "image": "4.webp",
+          "title": "",
+          "meta": "",
+          "image": "3_1.webp",
           "tourSrc": "tours/demo/tour.json"
+        }
+      ]
+    },
+    {
+      "type": "docs",
+      "title": "Dokumentácia",
+      "titleColor": "#ffffff",
+      "items": [
+        {
+          "id": "doc-mxvqkxyu-22",
+          "label": "Nový dokument",
+          "file": "Kúpeľňa.pdf",
+          "image": "projekt.webp"
         }
       ]
     }

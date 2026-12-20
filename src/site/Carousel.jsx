@@ -3,7 +3,7 @@
 // v caruseli AJ vo fullscreen náhľade; zvolený variant sa pamätá naprieč
 // obrázkami. Klik na obrázok otvorí fullscreen s možnosťou stiahnutia.
 
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 
 // Zoznam verzií obrázka: základ + prípadné varianty. Base má label ''.
 function versionsOf(slide) {
@@ -20,9 +20,28 @@ function pickVersion(slide, label) {
   return vs.find((v) => v.label === label) || vs[0] || null;
 }
 
-export default function Carousel({ slides }) {
+// Prepínač variantov (spoločný komponent pre carusel aj lightbox)
+const Switcher = ({ versions, active, className, btnClass, onSelect }) =>
+  versions.length > 1 ? (
+    <div className={className} onClick={(e) => e.stopPropagation()}>
+      {versions.map((v) => (
+        <button
+          key={v.id}
+          type="button"
+          className={`${btnClass} ${v.label === active?.label ? 'is-active' : ''}`}
+          onClick={() => onSelect(v.label)}
+        >
+          {v.label}
+        </button>
+      ))}
+    </div>
+  ) : null;
+
+export default function Carousel({ slides, onClose, initialIndex = 0 }) {
   const [i, setI] = useState(0);
-  const [lightbox, setLightbox] = useState(null); // index otvoreného obrázka alebo null
+  const [lightbox, setLightbox] = useState(onClose ? initialIndex : null);
+  const swipe = useRef(null);
+  const close = useCallback(() => onClose ? onClose() : setLightbox(null), [onClose]);
   const [verLabel, setVerLabel] = useState(''); // zvolený variant (label), '' = Základ
   const n = slides.length;
 
@@ -40,20 +59,20 @@ export default function Carousel({ slides }) {
   useEffect(() => {
     if (lightbox === null) return undefined;
     const onKey = (e) => {
-      if (e.key === 'Escape') setLightbox(null);
+      if (e.key === 'Escape' && !onClose) close();
       else if (e.key === 'ArrowLeft') goLb(-1);
       else if (e.key === 'ArrowRight') goLb(1);
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [lightbox, goLb]);
+  }, [lightbox, goLb, close, onClose]);
 
   // stiahnutie obrázka (fetch → blob, nech sa naozaj stiahne)
   const download = useCallback(async (src, label) => {
     if (!src) return;
     const base = src.split('/').pop().split('?')[0].split('#')[0];
     const stem = base.replace(/\.[^.]+$/, '') || 'vizualizacia';
-    const ext = (base.match(/\.([^.]+)$/) || [, 'webp'])[1];
+    const ext = (base.match(/\.([^.]+)$/) || [null, 'webp'])[1];
     const name = label ? `${stem}_${label.replace(/[^\w-]+/g, '_')}` : stem;
     try {
       const res = await fetch(src);
@@ -81,26 +100,9 @@ export default function Carousel({ slides }) {
   const lbVersions = versionsOf(lbSlide);
   const lbActive = pickVersion(lbSlide, verLabel);
 
-  // Prepínač variantov (spoločný komponent pre carusel aj lightbox)
-  const Switcher = ({ versions, active, className, btnClass }) =>
-    versions.length > 1 ? (
-      <div className={className} onClick={(e) => e.stopPropagation()}>
-        {versions.map((v) => (
-          <button
-            key={v.id}
-            type="button"
-            className={`${btnClass} ${v.label === active?.label ? 'is-active' : ''}`}
-            onClick={() => setVerLabel(v.label)}
-          >
-            {v.label}
-          </button>
-        ))}
-      </div>
-    ) : null;
-
   return (
     <div className="lc">
-      <div className="lc__stage">
+      {!onClose && <div className="lc__stage">
         {slides.map((s, k) => {
           const img = pickVersion(s, verLabel)?.image;
           return (
@@ -117,7 +119,7 @@ export default function Carousel({ slides }) {
         })}
 
         {/* prepínač variantov priamo v caruseli */}
-        <Switcher versions={stageVersions} active={stageActive} className="lc__variants" btnClass="lc__var" />
+        <Switcher onSelect={setVerLabel} versions={stageVersions} active={stageActive} className="lc__variants" btnClass="lc__var" />
 
         {(slide.caption || slide.image) && (
           <div className="lc__overlay">
@@ -136,9 +138,9 @@ export default function Carousel({ slides }) {
             <button type="button" className="lc__arrow lc__arrow--next" onClick={() => go(1)} aria-label="Ďalší">›</button>
           </>
         )}
-      </div>
+      </div>}
 
-      {n > 1 && (
+      {!onClose && n > 1 && (
         <div className="lc__dots">
           {slides.map((s, k) => (
             <button
@@ -154,18 +156,18 @@ export default function Carousel({ slides }) {
 
       {/* Lightbox — fullscreen náhľad + prepínač variantov + stiahnutie */}
       {lbSlide && (
-        <div className="lb" onClick={() => setLightbox(null)}>
+        <div className="lb" onClick={close}>
           <div className="lb__bar" onClick={(e) => e.stopPropagation()}>
             {lbSlide.caption && <span className="lb__title">{lbSlide.caption}</span>}
 
             {/* prepínač variantov (pred tlačidlom Stiahnuť) */}
-            <Switcher versions={lbVersions} active={lbActive} className="lb__variants" btnClass="lb__var" />
+            <Switcher onSelect={setVerLabel} versions={lbVersions} active={lbActive} className="lb__variants" btnClass="lb__var" />
 
             <div className="lb__actions">
               <button type="button" className="lb__btn" onClick={() => download(lbActive?.image, lbActive?.label)}>
                 ⬇ Stiahnuť
               </button>
-              <button type="button" className="lb__btn lb__btn--close" onClick={() => setLightbox(null)} aria-label="Zavrieť">✕</button>
+              <button type="button" className="lb__btn lb__btn--close" onClick={close} aria-label="Zavrieť">✕</button>
             </div>
           </div>
 
@@ -173,8 +175,18 @@ export default function Carousel({ slides }) {
             className="lb__img"
             src={lbActive?.image}
             alt={lbSlide.caption || 'Vizualizácia'}
+            onTouchStart={e => { swipe.current = e.touches.length === 1 ? e.touches[0] : null; }}
+            onTouchEnd={e => {
+              const start = swipe.current;
+              swipe.current = null;
+              if (!start || window.visualViewport?.scale > 1) return;
+              const dx = e.changedTouches[0].clientX - start.clientX;
+              const dy = e.changedTouches[0].clientY - start.clientY;
+              if (Math.abs(dx) > Math.max(42, Math.abs(dy) * 1.4)) goLb(dx < 0 ? 1 : -1);
+            }}
             onClick={(e) => e.stopPropagation()}
           />
+          {onClose && <span className="deck-count" aria-live="polite">{lightbox + 1} / {n}</span>}
 
           {n > 1 && (
             <>
