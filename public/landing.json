@@ -23,7 +23,7 @@
   "blocks": [
     {
       "type": "text",
-      "text": "Vizualizácie",
+      "text": "Projekt Burešova",
       "style": "heading",
       "align": "center",
       "color": "#ffffff"
@@ -115,7 +115,6 @@
     },
     {
       "type": "cards",
-      "title": "Kúpeľňa - Prehliadka",
       "titleColor": "#ffffff",
       "items": [
         {
