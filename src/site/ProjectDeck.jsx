@@ -1,10 +1,10 @@
-﻿import { useRef, useState } from 'react';
+﻿import { useEffect, useRef, useState } from 'react';
 import Carousel from './Carousel.jsx';
 import './projectDeck.css';
 
 function Cover({ image, title, action, icon }) {
   return <>
-    <img src={image} alt="" draggable="false" />
+    {image && <img src={image} alt="" draggable="false" />}
     <span className="deck-icon" aria-hidden="true">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" strokeLinecap="round">
         {icon === 'images' && <><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="9" r="1.4"/><path d="m3 17 5-4 4 3 4-5 5 5"/></>}
@@ -19,61 +19,105 @@ function Cover({ image, title, action, icon }) {
   </>;
 }
 
-export default function ProjectDeck({ heading, gallery, tours, docs, onOpenTour }) {
+function projectCards(blocks) {
+  const count = blocks.reduce((n, b) => n + (b.type === 'cards' ? b.items.length : 0), 0);
+  let number = 0;
+  return blocks.flatMap((block, i) => {
+    if (block.type === 'carousel') {
+      const cover = block.slides[1]?.image ? 1 : 0;
+      return [{ ...block, cover, image: block.slides[cover]?.image,
+        title: blocks[i - 1]?.text || 'Vizualizácie' }];
+    }
+    if (block.type === 'cards') return block.items.map(item => {
+      number++;
+      return { ...item, type: 'tour', id: block.id + ':' + item.id,
+        title: item.title.trim() || (count === 1 ? '360° prehliadka' : 'Prehliadka ' + number) };
+    });
+    if (block.type === 'docs') return block.items.map((item, index) => ({
+      ...item, type: 'pdf', id: block.id + ':' + item.id,
+      title: (block.items.length === 1 && block.title) ||
+        (item.label !== 'Nový dokument' && item.label) || 'Dokumentácia ' + (index + 1),
+    }));
+    return [];
+  });
+}
+
+export default function ProjectDeck({ blocks, onOpenTour }) {
   const track = useRef(null);
   const dialog = useRef(null);
   const [active, setActive] = useState(0);
-  const [opened, setOpened] = useState(false);
-  const tour = tours.items[0];
-  const pdf = docs.items[0];
-  const titles = [heading || 'Vizualizácie', '360° prehliadka', docs.title || 'Dokumentácia'];
-  // Use two different compositions for the gallery and the tour.
-  const cover = gallery.slides[1]?.image ? 1 : 0;
+  const [opened, setOpened] = useState(null);
+  const cards = projectCards(blocks);
+
+  useEffect(() => {
+    const row = track.current;
+    function update() {
+      const [first, second] = row.children;
+      const step = second && second.offsetLeft - first.offsetLeft;
+      setActive(step ? Math.max(0, Math.min(cards.length - 1, Math.round(row.scrollLeft / step))) : 0);
+    }
+    const observer = new ResizeObserver(update);
+    observer.observe(row);
+    row.addEventListener('scroll', update);
+    return () => {
+      observer.disconnect();
+      row.removeEventListener('scroll', update);
+    };
+  }, [cards.length]);
 
   function select(index) {
     const row = track.current;
     const card = row.children[index];
     if (!card) return;
-    row.scrollTo({ left: card.offsetLeft - (row.clientWidth - card.offsetWidth) / 2,
+    const centered = getComputedStyle(card).scrollSnapAlign === 'center';
+    row.scrollTo({ left: card.offsetLeft - (centered ? (row.clientWidth - card.offsetWidth) / 2 : 0),
       behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
   }
 
   return <main className="project-deck">
-    <h1>{tours.title}</h1>
-    <div className="deck-track" ref={track} role="group" aria-label="Časti projektu"
-      onScroll={e => {
-        const row = e.currentTarget;
-        const step = row.children[1].offsetLeft - row.children[0].offsetLeft;
-        if (step) setActive(Math.min(2, Math.max(0, Math.round(row.scrollLeft / step))));
-      }}
+    <h1>{blocks.find(b => b.type === 'cards')?.title}</h1>
+    <div className="deck-track" data-count={cards.length} ref={track} role="group" aria-label="Časti projektu"
       onKeyDown={e => {
         if (!['ArrowLeft', 'ArrowRight'].includes(e.key)) return;
         e.preventDefault();
-        const index = Array.from(track.current.children).indexOf(e.target) + (e.key === 'ArrowLeft' ? -1 : 1);
-        track.current.children[index]?.focus({ preventScroll: true });
+        const index = Array.from(track.current.children).indexOf(e.target.closest('.deck-card')) + (e.key === 'ArrowLeft' ? -1 : 1);
+        const target = track.current.children[index];
+        (target?.querySelector('a') || target)?.focus({ preventScroll: true });
         select(index);
       }}>
-      <button className="deck-card" onClick={() => { setOpened(true); dialog.current.showModal(); }}>
-        <Cover image={gallery.slides[cover].image} title={titles[0]} icon="images" action="Otvoriť galériu" />
-      </button>
-      <button className="deck-card" onClick={() => onOpenTour(tour.tourSrc)}>
-        <Cover image={tour.image} title={titles[1]} icon="tour" action="Spustiť" />
-      </button>
-      <div className="deck-card">
-        <a href={pdf.file} target="_blank" rel="noreferrer">
-          <Cover image={pdf.image} title={titles[2]} icon="pdf" action="Otvoriť PDF" />
-        </a>
-        <a className="deck-save" href={pdf.file} download aria-label="Stiahnuť PDF" title="Stiahnuť PDF">
-          <svg width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.6" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg>
-        </a>
-      </div>
+      {cards.map(card => {
+        if (card.type === 'carousel') return (
+          <button key={card.id} className="deck-card" disabled={!card.image}
+            onClick={() => { setOpened(card); dialog.current.showModal(); }}>
+            <Cover {...card} icon="images" action={card.image ? 'Otvoriť galériu' : 'Pripravujeme'} />
+          </button>
+        );
+        if (card.type === 'tour' || !card.file) return (
+          <button key={card.id} className="deck-card" disabled={!card.tourSrc}
+            onClick={() => onOpenTour(card.tourSrc)}>
+            <Cover {...card} icon={card.type} action={card.tourSrc ? 'Spustiť' : 'Pripravujeme'} />
+          </button>
+        );
+        return <div key={card.id} className="deck-card">
+          <a href={card.file} target="_blank" rel="noreferrer">
+            <Cover {...card} icon="pdf" action="Otvoriť PDF" />
+          </a>
+          <a className="deck-save" href={card.file} download aria-label="Stiahnuť PDF" title="Stiahnuť PDF">
+            <svg width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.6" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg>
+          </a>
+        </div>;
+      })}
     </div>
+    {cards.length > 4 && <nav className="deck-arrows" aria-label="Posun kariet">
+      <button disabled={active === 0} aria-label="Doľava" onClick={() => select(active - 1)}>←</button>
+      <button disabled={active >= cards.length - 4} aria-label="Doprava" onClick={() => select(active + 1)}>→</button>
+    </nav>}
     <nav className="deck-nav" aria-label="Výber karty">
-      {titles.map((title, i) => <button key={i} aria-label={title} aria-current={i === active ? 'true' : undefined}
+      {cards.map(({title, id}, i) => <button key={id} aria-label={title} aria-current={i === active ? 'true' : undefined}
         onClick={() => select(i)}><span/></button>)}
     </nav>
-    <dialog ref={dialog} className="deck-dialog" aria-label={titles[0]} onClose={() => setOpened(false)}>
-      {opened && <Carousel slides={gallery.slides} initialIndex={cover} onClose={() => dialog.current.close()} />}
+    <dialog ref={dialog} className="deck-dialog" aria-label={opened?.title} onClose={() => setOpened(null)}>
+      {opened && <Carousel slides={opened.slides} initialIndex={opened.cover} onClose={() => dialog.current.close()} />}
     </dialog>
   </main>;
 }

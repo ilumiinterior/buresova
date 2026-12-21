@@ -43,7 +43,26 @@
 .deck-icon svg { width: 23px; }
 .deck-save { left: auto; right: 5cqw; }
 .deck-card:focus-visible, .deck-card a:focus-visible { outline: 2px solid white; outline-offset: -4px; }
-.deck-nav { display: none; }
+.deck-nav { display: none; max-width: 100%; flex-wrap: wrap; justify-content: center; }
+.deck-arrows { display: none; gap: 12px; }
+.deck-arrows button {
+  background: #17141099; color: white; border: 1px solid #fff4; border-radius: 50%;
+  width: 44px; height: 44px; font-size: 22px; cursor: pointer;
+}
+.deck-arrows button:disabled { opacity: .4; cursor: default; }
+.deck-card:disabled { cursor: default; }
+.deck-copy strong { overflow-wrap: anywhere; }
+@media (min-width: 900px), (min-width: 700px) and (orientation: landscape) {
+  .deck-arrows { display: flex; }
+  .deck-track[data-count="1"] { max-width: min(480px, 50svh); }
+  .deck-track[data-count="2"] { max-width: min(1000px, 104svh); }
+  .deck-track { overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-color: #ffffff99 transparent; }
+  .deck-track:has(> :nth-child(5)) { padding-bottom: 16px; }
+  .deck-track:has(> :nth-child(5)) .deck-card {
+    flex: 0 0 calc((100% - 3 * var(--gap)) / 4);
+    scroll-snap-align: start;
+  }
+}
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
   .deck-card:hover img { transform: scale(1.04); }
 }

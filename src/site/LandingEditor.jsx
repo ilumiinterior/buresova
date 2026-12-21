@@ -2,7 +2,9 @@
 // presúvaš bloky (text, carusel, tlačidlo, karty bytov, sekcia variantov) a
 // nastavuješ vzhľad (pozadie, farby, logo, font). Export vyrobí landing.json.
 
-import { FONTS, newId } from './landingData.js';
+import { useState } from 'react';
+import { copyTour } from './copyTour.js';
+import { FONTS, newId, tourPath } from './landingData.js';
 
 // ── malé znovupoužiteľné časti (mimo komponentu → input nestráca fokus) ──────
 
@@ -69,25 +71,72 @@ function SlidesEditor({ slides, onChange }) {
 }
 
 // Editor kariet bytov. items = [{id,title,meta,image,tourSrc}]
-function CardsEditor({ items, onChange }) {
+function CardsEditor({ items, onChange, onCopy }) {
+  const [busy, setBusy] = useState(false);
+  const [message, setMessage] = useState('');
+  const [copyId, setCopyId] = useState(null);
+  const [name, setName] = useState('');
+  function move(i, step) {
+    const next = [...items];
+    next.splice(i + step, 0, ...next.splice(i, 1));
+    onChange(next);
+  }
+  async function duplicate(item) {
+    if (!name.trim() || busy) return;
+    setBusy(true);
+    setMessage('Vyber public/tours a počkaj na dokončenie kópie.');
+    try {
+      const root = await window.showDirectoryPicker({ mode: 'readwrite' });
+      setMessage('Kopírujem súbory. Nezatváraj stránku…');
+      const tourSrc = await copyTour(root, item.tourSrc, name.trim());
+      const sourceDir = item.tourSrc.slice(0, item.tourSrc.lastIndexOf('/') + 1);
+      const image = item.image.startsWith(sourceDir)
+        ? item.image.replace(sourceDir, 'tours/' + name.trim() + '/') : item.image;
+      onCopy({ ...item, id: newId('tour'), title: (item.title || 'Prehliadka') + ' – kópia', image, tourSrc });
+      setCopyId(null);
+      setMessage('Kópia je v public/' + tourSrc + '. Po úpravách exportuj landing.json.');
+    } catch (error) {
+      setMessage(error.name === 'AbortError' ? 'Kopírovanie zrušené.' : 'Kópia sa nepodarila. ' + error.message);
+    } finally {
+      setBusy(false);
+    }
+  }
   const update = (i, patch) => onChange(items.map((a, k) => (k === i ? { ...a, ...patch } : a)));
   const remove = (i) => onChange(items.filter((_, k) => k !== i));
-  const add = () => onChange([...items, { id: newId('byt'), title: 'Nový byt', meta: '', image: '', tourSrc: null }]);
+  const add = () => onChange([...items, { id: newId('tour'), title: '', meta: '', image: '', tourSrc: null }]);
   return (
     <div className="ilumi-editor__slides">
       {items.map((a, i) => (
         <div className="ilumi-editor__slide" key={a.id}>
           <div className="ilumi-editor__slide-head">
-            <span>{a.title || `Byt ${i + 1}`}</span>
+            <button type="button" title="Posunúť doľava" disabled={!i} onClick={() => move(i, -1)}>←</button>
+            <button type="button" title="Posunúť doprava" disabled={i === items.length - 1} onClick={() => move(i, 1)}>→</button>
+            <span>{a.title || `Prehliadka ${i + 1}`}</span>
             <button type="button" className="ilumi-editor__del" onClick={() => remove(i)}>✕</button>
           </div>
-          <input placeholder="Názov (Byt 1)" value={a.title} onChange={(e) => update(i, { title: e.target.value })} />
-          <input placeholder="Popis (3-izbový · 78 m²)" value={a.meta} onChange={(e) => update(i, { meta: e.target.value })} />
-          <input placeholder="Obrázok (landing/byt-1.webp)" value={a.image} onChange={(e) => update(i, { image: e.target.value })} />
-          <input placeholder="Prehliadka (tours/…/tour.json) – prázdne = Pripravujeme" value={a.tourSrc || ''} onChange={(e) => update(i, { tourSrc: e.target.value || null })} />
+          <input placeholder="Názov (Kúpeľňa 01)" value={a.title} onChange={(e) => update(i, { title: e.target.value })} />
+          <input placeholder="Popis (voliteľný)" value={a.meta} onChange={(e) => update(i, { meta: e.target.value })} />
+          <input placeholder="Obrázok (landing/kupelna-01.webp)" value={a.image} onChange={(e) => update(i, { image: e.target.value })} />
+          <input placeholder="Priečinok (kupelna2) alebo cesta k JSON" value={a.tourSrc || ''}
+            onChange={e => update(i, { tourSrc: e.target.value || null })}
+            onBlur={e => update(i, { tourSrc: tourPath(e.target.value) })} />
+          {a.tourSrc === 'tour.json' && <p role="alert">Zadaj aj priečinok, napr. tours/kupelna2/tour.json.</p>}
+          {a.tourSrc && typeof window !== 'undefined' && window.showDirectoryPicker && (
+            copyId === a.id ? <>
+              <input placeholder="Nový priečinok, napr. kupelna3" value={name} disabled={busy}
+                onChange={e => setName(e.target.value)} />
+              <button type="button" disabled={busy || !/^[a-z0-9_-]+$/i.test(name.trim())}
+                onClick={() => duplicate(a)}>Vybrať public/tours a skopírovať</button>
+              <button type="button" disabled={busy} onClick={() => { setCopyId(null); setMessage(''); }}>Zrušiť</button>
+              <p role="status">{message || 'Použi písmená bez diakritiky, čísla, - alebo _. Vyber nadradený priečinok tours.'}</p>
+            </> : <button type="button" disabled={busy} onClick={() => {
+              setCopyId(a.id); setName(''); setMessage('');
+            }}>Duplikovať prehliadku</button>
+          )}
         </div>
       ))}
-      <button type="button" onClick={add}>+ Pridať byt</button>
+      <button type="button" onClick={add}>+ Pridať prehliadku</button>
+      {!copyId && <p className="ilumi-editor__note" role="status">{message || 'Každá verzia má vlastný priečinok, napr. tours/kupelna_02/tour.json. Duplikovanie vyžaduje prístup k public/tours v Chrome alebo Edge na PC.'}</p>}
     </div>
   );
 }
@@ -170,7 +219,7 @@ function VariantsEditor({ options, onChange }) {
 }
 
 // Editor jedného bloku podľa typu
-function BlockEditor({ block, onUpdate }) {
+function BlockEditor({ block, onUpdate, onCopy }) {
   switch (block.type) {
     case 'text':
       return (
@@ -214,9 +263,9 @@ function BlockEditor({ block, onUpdate }) {
       return (
         <>
           <label className="ilumi-editor__lbl">Nadpis sekcie (voliteľné)</label>
-          <input placeholder="Prehliadka bytov" value={block.title} onChange={(e) => onUpdate({ title: e.target.value })} />
+          <input placeholder="Prehliadky" value={block.title} onChange={(e) => onUpdate({ title: e.target.value })} />
           <ColorRow label="Farba nadpisu" value={block.titleColor || '#1d2733'} onChange={(v) => onUpdate({ titleColor: v })} />
-          <CardsEditor items={block.items} onChange={(items) => onUpdate({ items })} />
+          <CardsEditor onCopy={onCopy} items={block.items} onChange={(items) => onUpdate({ items })} />
         </>
       );
     case 'variants':
@@ -240,7 +289,7 @@ const BLOCK_LABELS = {
   text: 'Text',
   carousel: 'Carusel',
   button: 'Tlačidlo (prehliadka)',
-  cards: 'Karty bytov',
+  cards: 'Prehliadky',
   variants: 'Sekcia variantov',
   docs: 'Dokumentácia (PDF)',
 };
@@ -256,7 +305,7 @@ function makeBlock(type) {
     case 'button':
       return { id, type, label: '360° Prehliadka', image: '', tourSrc: '' };
     case 'cards':
-      return { id, type, title: 'Prehliadka bytov', titleColor: '#1d2733', items: [] };
+      return { id, type, title: 'Prehliadky', titleColor: '#1d2733', items: [] };
     case 'variants':
       return { id, type, options: [{ id: newId('var'), label: 'Variant 1', text: '', slides: [] }] };
     case 'docs':
@@ -278,6 +327,10 @@ export default function LandingEditor({ cfg, onChange, onExport }) {
   const blocks = cfg.blocks;
   const updateBlock = (id, patch) =>
     set({ blocks: blocks.map((b) => (b.id === id ? { ...b, ...patch } : b)) });
+  const appendCopy = (id, item) => onChange(current => ({
+    ...current,
+    blocks: current.blocks.map(b => b.id === id ? { ...b, items: [...b.items, item] } : b),
+  }));
   const removeBlock = (id) => set({ blocks: blocks.filter((b) => b.id !== id) });
   const moveBlock = (i, d) => {
     const j = i + d;
@@ -309,7 +362,7 @@ export default function LandingEditor({ cfg, onChange, onExport }) {
                 <button type="button" className="ilumi-editor__del" onClick={() => removeBlock(b.id)}>✕</button>
               </span>
             </div>
-            <BlockEditor block={b} onUpdate={(patch) => updateBlock(b.id, patch)} />
+            <BlockEditor block={b} onCopy={item => appendCopy(b.id, item)} onUpdate={(patch) => updateBlock(b.id, patch)} />
           </div>
         ))}
 

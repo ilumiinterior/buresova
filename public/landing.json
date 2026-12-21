@@ -119,10 +119,17 @@
       "items": [
         {
           "id": "byt-3",
-          "title": "",
+          "title": "Kúpeľňa so samostatným WC",
           "meta": "",
           "image": "3_1.webp",
           "tourSrc": "tours/demo/tour.json"
+        },
+        {
+          "id": "kupelna2",
+          "title": "Kúpeľňa s WC",
+          "meta": "",
+          "image": "K2_1.webp",
+          "tourSrc": "tours/kupelna2/tour.json"
         }
       ]
     },

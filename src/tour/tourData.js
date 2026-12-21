@@ -27,10 +27,42 @@ const r4 = (n) => Math.round(n * 1e4) / 1e4;
 /** Načíta a znormalizuje tour. Vracia { data, baseUrl }. */
 export async function loadTour(src) {
   const res = await fetch(src, { cache: 'no-cache' });
-  if (!res.ok) throw new Error(`Nepodarilo sa načítať ${src} (HTTP ${res.status})`);
-  const raw = await res.json();
-  return { data: normalizeTour(raw), baseUrl: dirOf(src) };
+  const missing = res.status === 404 || (res.ok && res.headers.get('content-type')?.includes('text/html'));
+  if (!res.ok && !missing) throw new Error(`Nepodarilo sa načítať ${src} (HTTP ${res.status})`);
+  const data = normalizeTour(missing ? {} : await res.json());
+  const baseUrl = dirOf(src);
+  if (/\/tours\/[^/]+\/$/.test('/' + baseUrl)) {
+    try {
+      const index = await fetch(baseUrl + 'tour-images.json', { cache: 'no-cache' });
+      const files = index.ok && await index.json();
+      if (Array.isArray(files)) data.images = new Set(files);
+    } catch { /* Older deployments have no image index. */ }
+  }
+  if (data.pairedFinishes && data.images) discoverFinishes(data);
+  return { data, baseUrl };
 }
+
+// Keep editor labels and samples. New suffixes come from numbered panorama files.
+function discoverFinishes(data) {
+  const add = (list, code) => {
+    let mode = list.find(m => m.suffix === '_' + code);
+    if (!mode) {
+      mode = { id: code, label: code.charAt(0).toUpperCase() + code.slice(1), suffix: '_' + code };
+      list.push(mode);
+    }
+    const sample = 'samples/view_' + code + '.webp';
+    if (!mode.sample && data.images.has(sample)) mode.sample = sample;
+  };
+  for (const file of data.images) {
+    const match = /^(\d+)_([^_/]+)_([^_/]+)\.webp$/i.exec(file);
+    if (!match || !data.nodes.some(n => n.panorama === match[1] + '.webp')) continue;
+    add(data.materials, match[2]);
+    add(data.tiles, match[3]);
+  }
+}
+
+const modes = list => Array.isArray(list) ? list.filter(v => v?.id) : [];
+const point = p => Number.isFinite(p?.yaw) && Number.isFinite(p?.pitch);
 
 /** Znormalizuje miestnosť (bod) na pôdoryse. */
 function normalizeRoom(r) {
@@ -69,7 +101,7 @@ export function normalizeTour(raw) {
   const nodes = (raw.nodes || []).map((n) => ({
     id: n.id,
     name: n.name || n.id,
-    panorama: n.panorama,
+    panorama: n.panorama || '',
     thumbnail: n.thumbnail || undefined,
     sphereCorrection: n.sphereCorrection || undefined,
     floor: n.floor || defaultFloor, // poschodie, na ktorom pohľad stojí
@@ -80,7 +112,8 @@ export function normalizeTour(raw) {
     })),
     comment: normalizeComment(n.comment),
     // INFO body — biele bodky na komponentoch interiéru (sedačka, krb…).
-    dimensions: n.dimensions || [],
+    dimensions: Array.isArray(n.dimensions)
+      ? n.dimensions.filter(d => point(d?.start) && point(d.end) && Number(d.value) > 0) : [],
     infos: (n.infos || []).map((i, idx) => ({
       id: i.id || `i-${idx}`,
       yaw: Number(i.yaw) || 0,
@@ -88,14 +121,15 @@ export function normalizeTour(raw) {
       title: i.title || '',
       text: i.text || '',
       link: i.link || '',
-      ...(i.visibility ? { visibility: i.visibility } : {}),
+      ...(i.visibility ? { visibility: { by: i.visibility.by,
+        values: Array.isArray(i.visibility.values) ? i.visibility.values : [] } } : {}),
     })),
     markers: n.markers || undefined,
   }));
 
   // Svetelné režimy (Deň / Svetlá / Noc). Prázdne pole = jediný režim, bez prepínača.
   // Panoráma každého režimu = názov súboru + suffix (napr. "predsien" + "_noc").
-  const variants = (raw.variants || []).map((v) => ({
+  const variants = modes(raw.variants).map((v) => ({
     id: v.id,
     label: v.label || v.id,
     suffix: v.suffix || '',
@@ -103,11 +137,13 @@ export function normalizeTour(raw) {
 
   return {
     name: raw.name || 'Prehliadka',
-    startNodeId: raw.startNodeId || nodes[0]?.id || null,
-    tiles: raw.tiles || [],
-    materials: raw.materials || [],
+    startNodeId: nodes.find(n => n.id === raw.startNodeId)?.id || nodes[0]?.id || null,
+    pairedFinishes: raw.pairedFinishes === true,
+    disabled: ['materials', 'tiles', 'dimensions'].filter(key => raw.disabled?.includes?.(key)),
+    tiles: modes(raw.tiles),
+    materials: modes(raw.materials),
     variants,
-    defaultVariant: raw.defaultVariant || variants[0]?.id || null,
+    defaultVariant: variants.find(v => v.id === raw.defaultVariant)?.id || variants[0]?.id || null,
     floors,
     nodes,
   };
@@ -158,6 +194,8 @@ export function toExportJson(tour) {
   const out = {
     name: tour.name,
     startNodeId: tour.startNodeId,
+    ...(tour.pairedFinishes ? { pairedFinishes: true } : {}),
+    ...(tour.disabled?.length ? { disabled: tour.disabled } : {}),
     ...(tour.tiles?.length ? { tiles: tour.tiles } : {}),
     ...(tour.materials?.length ? { materials: tour.materials } : {}),
     ...(tour.variants?.length
@@ -234,8 +272,53 @@ export function infoVisible({ visibility }, selection) {
 }
 
 export function panoramaMode(tour, light, material, tile) {
-  const cladding = tour?.tiles.find(t => t.id === tile);
+  const cladding = (tour?.pairedFinishes || !tour?.disabled?.includes('tiles')) && tour?.tiles.find(t => t.id === tile);
   const lighting = tour?.variants.find(v => v.id === light);
-  const surface = tour?.materials.find(m => m.id === material);
+  const surface = (tour?.pairedFinishes || !tour?.disabled?.includes('materials')) && tour?.materials.find(m => m.id === material);
   return { suffix: (lighting?.suffix || '') + (surface?.suffix || '') + (cladding?.suffix || '') };
+}
+
+export function hasImage(tour, file) {
+  return !!file && (!tour.images || /^(?:https?:|data:|\/)/.test(file) || tour.images.has(file.replace(/^\.\//, '')));
+}
+
+export function panoramaFiles(tour) {
+  return [...(tour.images || [])].filter(file => !/^samples\//i.test(file) &&
+    /\.(webp|png|jpe?g|avif)$/i.test(file)).sort();
+}
+
+export function missingNodes(tour) {
+  const { suffix } = panoramaMode(tour, ...initialModes(tour));
+  return tour.nodes.filter(n => !n.panorama || !hasImage(tour, withSuffix(n.panorama, suffix)));
+}
+
+// A selection persists across navigation, so every viewpoint needs the same combination.
+export function available(tour, light, material, tile) {
+  if (tour.pairedFinishes && (!tour.images || !material || !tile)) return false;
+  const { suffix } = panoramaMode(tour, light, material, tile);
+  return tour.nodes.every(n => hasImage(tour, withSuffix(n.panorama, suffix)));
+}
+
+export function finishPairs(tour, light) {
+  return tour.materials.flatMap(m => tour.tiles
+    .filter(t => available(tour, light, m.id, t.id))
+    .map(t => ({ material: m, tile: t })));
+}
+
+export function chooseFinish(pairs, key, id, material, tile) {
+  const matches = pairs.filter(p => p[key].id === id);
+  return matches.find(p => key === 'material' ? p.tile.id === tile : p.material.id === material)
+    || matches[0];
+}
+
+export function initialModes(tour) {
+  if (tour.pairedFinishes) {
+    const pair = finishPairs(tour, tour.defaultVariant)[0];
+    return [tour.defaultVariant, pair?.material.id ?? null, pair?.tile.id ?? null];
+  }
+  const first = key => tour.disabled.includes(key) ? null : tour[key][0]?.id ?? null;
+  const preference = [tour.defaultVariant, first('materials'), first('tiles')];
+  if (available(tour, ...preference)) return preference;
+  return ['variants', 'materials', 'tiles'].map(key =>
+    tour.disabled.includes(key) ? null : tour[key].find(m => !m.suffix)?.id ?? null);
 }

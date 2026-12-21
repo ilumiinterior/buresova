@@ -9,12 +9,9 @@ import ProjectDeck from './ProjectDeck.jsx';
 
 export default function Landing({ cfg, edit = false, onOpenTour, onChange, onExport }) {
   const { brand, mainSiteUrl, background, theme, logoHeight, font, blocks, defaultTourSrc } = cfg;
-  const [heading, gallery, tours, docs] = blocks;
-  const showDeck = !edit && blocks.length === 4 &&
-    heading.type === 'text' && heading.style === 'heading' &&
-    gallery.type === 'carousel' && gallery.slides[0]?.image &&
-    tours.type === 'cards' && tours.items.length === 1 && tours.items[0].tourSrc &&
-    docs.type === 'docs' && docs.items.length === 1 && docs.items[0].file;
+  const showDeck = blocks.some(b => b.type === 'cards' && b.items.length) &&
+    blocks.every((b, i) => ['carousel', 'cards', 'docs'].includes(b.type) ||
+      (b.type === 'text' && b.style === 'heading' && blocks[i + 1]?.type === 'carousel'));
 
   // pozadie celej stránky
   const pageStyle =
@@ -52,7 +49,7 @@ export default function Landing({ cfg, edit = false, onOpenTour, onChange, onExp
 
       {/* Obsah — bloky v poradí */}
       {showDeck ? (
-        <ProjectDeck heading={heading.text} gallery={gallery} tours={tours} docs={docs} onOpenTour={onOpenTour} />
+        <ProjectDeck blocks={blocks} onOpenTour={onOpenTour} />
       ) : <main className="landing__content">
         {blocks.length === 0 && edit && (
           <p className="landing__empty">Prázdna stránka — vpravo v editore pridaj prvý blok.</p>

@@ -99,7 +99,7 @@ export default function App() {
       )}
       {activeTour ? (
         <div className="app-tour" style={{ '--subtitle-font': landing.font }}>
-          <Tour src={activeTour} edit={edit} guideAudio={guideAudio} />
+          <Tour key={activeTour} src={activeTour} edit={edit} guideAudio={guideAudio} />
           <div className="app-topbar">
             {landing.landingEnabled && (
               <button type="button" className="tour-back" aria-label="Späť" onClick={backToLanding}><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7"><path d="M15 4l-8 8 8 8"/></svg></button>

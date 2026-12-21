@@ -1,0 +1,439 @@
+{
+  "name": "Kúpeľňa 02",
+  "startNodeId": "umyvadlo",
+  "pairedFinishes": true,
+  "tiles": [
+    {
+      "id": "nextone",
+      "label": "Lea Ceramiche - Nextone dark",
+      "sample": "samples/view_tile.webp",
+      "suffix": "_nextone"
+    },
+    {
+      "id": "rezim-1797849513417",
+      "label": "Marca Corona - Arkystyle Clay",
+      "sample": "samples/view_sintesi.webp",
+      "suffix": "_sintesi"
+    },
+    {
+      "id": "rezim-1797850329995",
+      "label": "Sintesi Just Berkeley",
+      "sample": "samples/view_sing.webp",
+      "suffix": "_gray"
+    }
+  ],
+  "materials": [
+    {
+      "id": "th",
+      "label": "Tmavohnedá",
+      "sample": "samples/view.webp",
+      "suffix": "_th"
+    },
+    {
+      "id": "onyx",
+      "label": "Onyx",
+      "sample": "samples/view_onyx.webp",
+      "suffix": "_onyx"
+    },
+    {
+      "id": "taupe",
+      "label": "Taupe",
+      "sample": "samples/view_taupe.webp",
+      "suffix": "_taupe"
+    },
+    {
+      "id": "rezim-1797849464330",
+      "label": "Kamenná šedá",
+      "sample": "samples/view_kamena.webp",
+      "suffix": "_kamena"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "umyvadlo",
+      "name": "Umývadlo",
+      "panorama": "1.webp",
+      "dimensions": [
+        {
+          "id": "dim-1797850702629",
+          "value": 1090,
+          "unit": "mm",
+          "color": "#ffffff",
+          "size": 24,
+          "opacity": 1,
+          "start": {
+            "yaw": 4.761840021864369,
+            "pitch": -0.9057251105108786
+          },
+          "end": {
+            "yaw": 1.491183195474397,
+            "pitch": -1.0485263277512429
+          }
+        },
+        {
+          "id": "dim-1797850723292",
+          "value": 470,
+          "unit": "mm",
+          "color": "#ffffff",
+          "size": 24,
+          "opacity": 1,
+          "start": {
+            "yaw": 1.4855309579939244,
+            "pitch": -1.0528703376722923
+          },
+          "end": {
+            "yaw": 1.5293470834943914,
+            "pitch": -0.718044791008063
+          }
+        },
+        {
+          "id": "dim-1797850752851",
+          "value": 1290,
+          "unit": "mm",
+          "color": "#ffffff",
+          "size": 24,
+          "opacity": 1,
+          "start": {
+            "yaw": 1.0465271000557792,
+            "pitch": -0.6324478394044992
+          },
+          "end": {
+            "yaw": 2.288754510262258,
+            "pitch": -0.5816328387480416
+          }
+        },
+        {
+          "id": "dim-1797850768578",
+          "value": 805,
+          "unit": "mm",
+          "color": "#ffffff",
+          "size": 24,
+          "opacity": 1,
+          "start": {
+            "yaw": 1.4721550251062123,
+            "pitch": -1.0540705567564688
+          },
+          "end": {
+            "yaw": 2.623661645510535,
+            "pitch": -0.7151428999870149
+          }
+        },
+        {
+          "id": "dim-1797851114649",
+          "value": 800,
+          "unit": "mm",
+          "color": "#ffffff",
+          "size": 24,
+          "opacity": 1,
+          "start": {
+            "yaw": 5.184941772565696,
+            "pitch": -1.0189804914622305
+          },
+          "end": {
+            "yaw": 1.0817901232007627,
+            "pitch": -1.0027698723000125
+          }
+        }
+      ],
+      "infos": [
+        {
+          "id": "i-1797851157508",
+          "yaw": 0.0259,
+          "pitch": -0.972,
+          "title": "Batéria",
+          "text": "Hansgrohe Tecturis S",
+          "link": "https://www.hansgrohe.sk/articledetail-tecturis-s-pakova-umyvadlova-bat-ria-pod-omietku-montaz-na-stenu-ecosmart-s-vytokom-22-5-cm-73351000"
+        },
+        {
+          "id": "i-1797851181077",
+          "yaw": 5.9241,
+          "pitch": -1.3385,
+          "title": "Umývadlo",
+          "text": "Laufen Meda 80 cm",
+          "link": "https://www.laufen.sk/produkty/umyvadlo-brusena-spodna-cast-umyvadla-H816117...1041?sku=H8161170001041"
+        },
+        {
+          "id": "i-1797851207194",
+          "yaw": 5.0998,
+          "pitch": 0.2807,
+          "title": "LED pás",
+          "text": "LED pás na rovnomerné osvetlenie tváre 15W/m"
+        },
+        {
+          "id": "i-1797851234139",
+          "yaw": 3.3554,
+          "pitch": -0.236,
+          "title": "Vykurovacia rohož",
+          "text": "Vykurovacia rohož pod obkladom namiesto elektrického radiátoru"
+        }
+      ],
+      "links": [
+        {
+          "nodeId": "wc",
+          "yaw": 4.4628,
+          "pitch": -0.7196
+        }
+      ]
+    },
+    {
+      "id": "wc",
+      "name": "WC",
+      "panorama": "2.webp",
+      "dimensions": [
+        {
+          "id": "dim-1797850654361",
+          "value": 470,
+          "unit": "mm",
+          "color": "#ffffff",
+          "size": 24,
+          "opacity": 1,
+          "start": {
+            "yaw": 0.6218840570891738,
+            "pitch": -0.902069266459276
+          },
+          "end": {
+            "yaw": 1.4891448796099238,
+            "pitch": -1.1257411574579375
+          }
+        },
+        {
+          "id": "dim-1797850681989",
+          "value": 805,
+          "unit": "mm",
+          "color": "#ffffff",
+          "size": 24,
+          "opacity": 1,
+          "start": {
+            "yaw": 1.4963077864267276,
+            "pitch": -1.1221194896017863
+          },
+          "end": {
+            "yaw": 2.668524500565945,
+            "pitch": -0.8412260863212824
+          }
+        },
+        {
+          "id": "dim-1797850807537",
+          "value": 1080,
+          "unit": "mm",
+          "color": "#ffffff",
+          "size": 24,
+          "opacity": 1,
+          "start": {
+            "yaw": 1.491370569234421,
+            "pitch": -1.127276607210999
+          },
+          "end": {
+            "yaw": 4.7752602762966445,
+            "pitch": -0.9691070633257715
+          }
+        },
+        {
+          "id": "dim-1797850830087",
+          "value": 793,
+          "unit": "mm",
+          "color": "#ffffff",
+          "size": 24,
+          "opacity": 1,
+          "start": {
+            "yaw": 5.328615423931268,
+            "pitch": -1.0778156059620625
+          },
+          "end": {
+            "yaw": 4.200048478659728,
+            "pitch": -1.1097833392468108
+          }
+        },
+        {
+          "id": "dim-1797850862854",
+          "value": 1115,
+          "unit": "mm",
+          "color": "#ffffff",
+          "size": 24,
+          "opacity": 1,
+          "start": {
+            "yaw": 2.6535455728539907,
+            "pitch": -1.0693731772510677
+          },
+          "end": {
+            "yaw": 3.879939018477758,
+            "pitch": -1.0094243946768984
+          }
+        },
+        {
+          "id": "dim-1797850880894",
+          "value": 2400,
+          "unit": "mm",
+          "color": "#ffffff",
+          "size": 24,
+          "opacity": 1,
+          "start": {
+            "yaw": 3.439390710197181,
+            "pitch": -0.8622530796495544
+          },
+          "end": {
+            "yaw": 3.433923274733002,
+            "pitch": 0.5151283984168231
+          }
+        },
+        {
+          "id": "dim-1797850907840",
+          "value": 576,
+          "unit": "mm",
+          "color": "#ffffff",
+          "size": 24,
+          "opacity": 1,
+          "start": {
+            "yaw": 2.2373889641829527,
+            "pitch": -0.06320111791312888
+          },
+          "end": {
+            "yaw": 2.6574634970132482,
+            "pitch": -0.08337672264193174
+          }
+        },
+        {
+          "id": "dim-1797851081876",
+          "value": 1750,
+          "unit": "mm",
+          "color": "#ffffff",
+          "size": 24,
+          "opacity": 1,
+          "start": {
+            "yaw": 4.325669193563834,
+            "pitch": -1.129394179055614
+          },
+          "end": {
+            "yaw": 4.335092700589463,
+            "pitch": 0.19857404510684185
+          }
+        },
+        {
+          "id": "dim-1797851094244",
+          "value": 640,
+          "unit": "mm",
+          "color": "#ffffff",
+          "size": 24,
+          "opacity": 1,
+          "start": {
+            "yaw": 4.3336434853763155,
+            "pitch": 0.1992618002431663
+          },
+          "end": {
+            "yaw": 4.349963088522071,
+            "pitch": 0.8053991899815717
+          }
+        }
+      ],
+      "infos": [
+        {
+          "id": "i-1797851258048",
+          "yaw": 4.0687,
+          "pitch": -0.301,
+          "title": "Walk-in otočný",
+          "text": "Cersanit Mille - Pohyblivá bočná stena pre Walk-In",
+          "link": "https://www.sanitino.sk/cersanit-mille-pohybliva-bocna-stena-pre-walk-in-54x200-cm-cierna-cire-sklo-s161-012"
+        }
+      ],
+      "links": [
+        {
+          "nodeId": "umyvadlo",
+          "yaw": 1.9442,
+          "pitch": -0.937
+        },
+        {
+          "nodeId": "sprcha",
+          "yaw": 3.8186,
+          "pitch": -0.8927
+        }
+      ]
+    },
+    {
+      "id": "sprcha",
+      "name": "Sprcha",
+      "panorama": "3.webp",
+      "dimensions": [
+        {
+          "id": "dim-1797850939956",
+          "value": 922,
+          "unit": "mm",
+          "color": "#ffffff",
+          "size": 24,
+          "opacity": 1,
+          "start": {
+            "yaw": 3.551091334305329,
+            "pitch": -1.2688211056053862
+          },
+          "end": {
+            "yaw": 5.89350758406534,
+            "pitch": -1.2647253936183187
+          }
+        },
+        {
+          "id": "dim-1797850966561",
+          "value": 680,
+          "unit": "mm",
+          "color": "#ffffff",
+          "size": 24,
+          "opacity": 1,
+          "start": {
+            "yaw": 5.361394527109533,
+            "pitch": -1.1278602613912798
+          },
+          "end": {
+            "yaw": 0.1785008871295823,
+            "pitch": -1.2838734821116855
+          }
+        },
+        {
+          "id": "dim-1797850978980",
+          "value": 540,
+          "unit": "mm",
+          "color": "#ffffff",
+          "size": 24,
+          "opacity": 1,
+          "start": {
+            "yaw": 0.17201213481986252,
+            "pitch": -1.2841669994610592
+          },
+          "end": {
+            "yaw": 0.9331581002561227,
+            "pitch": -1.1188619298281801
+          }
+        }
+      ],
+      "infos": [
+        {
+          "id": "i-1797851274021",
+          "yaw": 0.4187,
+          "pitch": -0.4906,
+          "title": "Walk-in otočný",
+          "text": "Cersanit Mille - Pohyblivá bočná stena pre Walk-In",
+          "link": "https://www.sanitino.sk/cersanit-mille-pohybliva-bocna-stena-pre-walk-in-54x200-cm-cierna-cire-sklo-s161-012"
+        },
+        {
+          "id": "i-1797851292895",
+          "yaw": 4.7576,
+          "pitch": -0.659,
+          "title": "Sprcha",
+          "text": "Hansgrohe Pulsify S",
+          "link": "https://www.hansgrohe.sk/articledetail-pulsify-s-dizajnova-sprchova-s-prava-260-1jet-s-termostatom-ecostat-comfort-s-a-zakladnym-telesom-ibox-universal-2-24624000"
+        },
+        {
+          "id": "i-1797851309343",
+          "yaw": 5.2308,
+          "pitch": -0.2322,
+          "title": "Poličky",
+          "text": "Odnímateľné poličky (tónované sklo alebo kov) - musia byť vyberateľné kvôli údržbe LED pásov"
+        }
+      ],
+      "links": [
+        {
+          "nodeId": "wc",
+          "yaw": 0.8609,
+          "pitch": -1.0631
+        }
+      ]
+    }
+  ]
+}

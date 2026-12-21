@@ -44,17 +44,24 @@ function normSlide(s = {}) {
   };
 }
 
-function normCard(a = {}, i = 0) {
+export function tourPath(value) {
+  const path = value?.trim().replaceAll('\\', '/').replace(/^\/?public\/tours\//, 'tours/');
+  if (!path) return null;
+  const folder = /^\/?(?:tours\/)?([\w-]+)\/?$/.exec(path);
+  return folder ? `tours/${folder[1]}/tour.json` : path;
+}
+
+function normCard(a = {}) {
   return {
     id: a.id || newId('byt'),
-    title: a.title || `Byt ${i + 1}`,
+    title: a.title || '',
     meta: a.meta || '',
     image: a.image || '',
-    tourSrc: a.tourSrc || null,
+    tourSrc: tourPath(a.tourSrc),
   };
 }
 
-function normBlock(b = {}, i = 0) {
+function normBlock(b = {}) {
   const id = b.id || newId('blk');
   switch (b.type) {
     case 'text':
@@ -197,7 +204,7 @@ function exportBlock(b) {
           title: a.title,
           meta: a.meta,
           ...(a.image ? { image: a.image } : {}),
-          tourSrc: a.tourSrc || null,
+          tourSrc: tourPath(a.tourSrc),
         })),
       };
     case 'variants':

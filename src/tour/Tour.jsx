@@ -22,11 +22,49 @@ import TourGuide from './TourGuide.jsx';
 import Editor from './Editor.jsx';
 import { DimensionEditor, DimensionLayer } from './Dimensions.jsx';
 import CommentPanel from './CommentPanel.jsx';
-import { infoSelection, infoVisible, panoramaMode, loadTour, toPsvNode, toExportJson } from './tourData.js';
+import { available, hasImage, initialModes, infoSelection, infoVisible, panoramaMode, loadTour, toPsvNode, toExportJson } from './tourData.js';
 import arrowUrl from './arrow.svg';
 import './tour.css';
+import PanoramaSetup from './PanoramaSetup.jsx';
+import { chooseFinish, finishPairs, missingNodes } from './tourData.js';
 
 export default function Tour({ src, edit = false, guideAudio }) {
+  const [loaded, setLoaded] = useState(null);
+  const [failure, setFailure] = useState('');
+  const [revision, setRevision] = useState(0);
+  useEffect(() => {
+    let active = true;
+    loadTour(src).then(result => {
+      if (active) setLoaded(result);
+    }).catch(error => { if (active) setFailure(error.message); });
+    return () => { active = false; };
+  }, [src, revision]);
+
+  function retry() {
+    setFailure('');
+    setLoaded(null);
+    setRevision(n => n + 1);
+  }
+  if (failure) return <div className="ilumi-tour ilumi-tour--error">
+    <div><p>{failure}</p><button onClick={retry}>Skúsiť znova</button></div>
+  </div>;
+  if (!loaded) return <div className="ilumi-tour" />;
+  const missing = missingNodes(loaded.data);
+  if (loaded.data.pairedFinishes && loaded.data.nodes.length && !initialModes(loaded.data)[1]) {
+    return <div className="ilumi-tour ilumi-tour--error"><div>
+      <p>{edit ? 'Chýba kompletná kombinácia materiálu a obkladu pre všetky zábery.' : 'Prehliadka sa pripravuje.'}</p>
+      {edit && <><p>Skontroluj súbory v public/{loaded.baseUrl} vo formáte číslo_materiál_obklad.webp.</p>
+        <button onClick={retry}>Obnoviť zoznam</button></>}
+    </div></div>;
+  }
+  if (!loaded.data.nodes.length || missing.length) {
+    if (!edit) return <div className="ilumi-tour ilumi-tour--error">Prehliadka sa pripravuje.</div>;
+    return <PanoramaSetup loaded={loaded} missing={missing} retry={retry} onReady={setLoaded} />;
+  }
+  return <TourViewer src={src} loaded={loaded} edit={edit} guideAudio={guideAudio} />;
+}
+
+function TourViewer({ src, loaded, edit, guideAudio }) {
   const containerRef = useRef(null);
   const viewerRef = useRef(null);
   const vtRef = useRef(null);
@@ -39,6 +77,7 @@ export default function Tour({ src, edit = false, guideAudio }) {
   const [moving, setMoving] = useState(false);
   // null hides the toolbar, 'menu' shows just the category buttons.
   const [openMode, setOpenMode] = useState(null);
+  const [modeWarning, setModeWarning] = useState('');
   const variantRef = useRef(null); // aktuálny svetelný režim (id)
 
   const [tour, setTour] = useState(null);
@@ -51,7 +90,7 @@ export default function Tour({ src, edit = false, guideAudio }) {
   // Komentáre: globálny prepínač (s/bez) + evidencia už automaticky prehratých
   // záberov (aby sa audio prehralo len raz pri prvom vstupe).
   const [commentsOn, setCommentsOn] = useState(true);
-  const playedRef = useRef(new Set());
+  const [played, setPlayed] = useState(() => new Set());
 
   // INFO body: globálny prepínač (biele bodky), otvorený bod, režim umiestňovania.
   const markersRef = useRef(null);
@@ -127,20 +166,21 @@ export default function Tour({ src, edit = false, guideAudio }) {
   useEffect(() => {
     let viewer;
     let cancelled = false;
+    const infoIds = infoIdsRef.current;
 
-    loadTour(src)
+    Promise.resolve(loaded)
       .then(({ data, baseUrl }) => {
         if (cancelled || !containerRef.current) return;
         setBaseUrl(baseUrl);
         setTour(data);
         tourRef.current = data;
 
-        const startVariantId = data.defaultVariant;
+        const [startVariantId, startMaterial, startTile] = initialModes(data);
         variantRef.current = startVariantId;
         setVariant(startVariantId);
-        materialRef.current = data.materials[0]?.id ?? null;
+        materialRef.current = startMaterial;
         setMaterial(materialRef.current);
-        tileRef.current = data.tiles[0]?.id ?? null;
+        tileRef.current = startTile;
         setTile(tileRef.current);
         setOpenMode(null);
         const startVariantObj = panoramaMode(data, startVariantId, materialRef.current, tileRef.current);
@@ -189,7 +229,7 @@ export default function Tour({ src, edit = false, guideAudio }) {
           if (String(marker.id).startsWith('info-')) setActiveInfo(marker.data?.info || null);
         });
       })
-      .catch((e) => setError(String(e.message || e)));
+      .catch((e) => { if (!cancelled) setError(String(e.message || e)); });
 
     return () => {
       cancelled = true;
@@ -197,9 +237,9 @@ export default function Tour({ src, edit = false, guideAudio }) {
       viewerRef.current = null;
       vtRef.current = null;
       markersRef.current = null;
-      infoIdsRef.current.clear();
+      infoIds.clear();
     };
-  }, [src]);
+  }, [loaded]);
 
   // 2) Navigácia (pôdorys, programovo)
   const navigate = useCallback((nodeId) => {
@@ -213,6 +253,11 @@ export default function Tour({ src, edit = false, guideAudio }) {
     const vt = vtRef.current;
     const t = tourRef.current;
     if (!viewer || !vt || !t) return;
+    if (!available(t, variantId, materialId, tileId)) {
+      setModeWarning('Pre túto kombináciu chýba panoráma. Skontroluj názvy súborov v priečinku prehliadky.');
+      return;
+    }
+    setModeWarning('');
     const variantObj = panoramaMode(t, variantId, materialId, tileId);
     setActiveInfo(null);
     tileRef.current = tileId;
@@ -453,8 +498,34 @@ export default function Tour({ src, edit = false, guideAudio }) {
     });
   }, []);
 
-  const selectMaterial = id => switchVariant(variant, id);
-  const selectTile = id => switchVariant(variant, material, id);
+  const pairs = tour?.pairedFinishes ? finishPairs(tour, variant) : null;
+  function selectFinish(key, id) {
+    if (pairs) {
+      const pair = chooseFinish(pairs, key, id, material, tile);
+      if (pair) switchVariant(variant, pair.material.id, pair.tile.id);
+      else setModeWarning('Táto možnosť nemá rendery pre všetky zábery.');
+      return;
+    }
+    if (key === 'material') switchVariant(variant, id);
+    else switchVariant(variant, material, id);
+  }
+  const selectMaterial = id => selectFinish('material', id);
+  const selectTile = id => selectFinish('tile', id);
+
+  function toggleFeature(key) {
+    const disabled = tour.disabled.includes(key)
+      ? tour.disabled.filter(k => k !== key) : [...tour.disabled, key];
+    const next = { ...tour, disabled };
+    tourRef.current = next;
+    setTour(next);
+    if (key === 'dimensions') {
+      setDraft(null);
+      setDimensionsOn(false);
+    } else {
+      setOpenMode(null);
+      switchVariant(...initialModes(next));
+    }
+  }
 
   function updateModes(key, modes) {
     const next = { ...tourRef.current, [key]: modes };
@@ -462,10 +533,9 @@ export default function Tour({ src, edit = false, guideAudio }) {
     setTour(next);
     if (modes.length < 2 && openMode === key) setOpenMode('menu');
     const active = key === 'tiles' ? tile : material;
-    if (!modes.some(m => m.id === active)) {
-      const first = modes[0]?.id ?? null;
-      if (key === 'tiles') selectTile(first);
-      else switchVariant(variant, first);
+    if (!next.disabled.includes(key) && (!modes.some(m => m.id === active) ||
+        !available(next, variant, material, tile))) {
+      switchVariant(...initialModes(next));
     }
   }
 
@@ -493,6 +563,16 @@ export default function Tour({ src, edit = false, guideAudio }) {
   }
 
   const currentNode = tour?.nodes.find((n) => n.id === currentNodeId);
+  const dimensionsEnabled = tour && !tour.disabled.includes('dimensions');
+  const choices = {
+    materials: tour && !tour.disabled.includes('materials')
+      ? tour.materials.filter(m => available(tour, variant, m.id, tile)) : [],
+    tiles: tour && !tour.disabled.includes('tiles')
+      ? tour.tiles.filter(t => pairs ? pairs.some(p => p.tile.id === t.id) : available(tour, variant, material, t.id)) : [],
+    variants: tour?.variants.filter(v => available(tour, v.id, material, tile)) || [],
+  };
+  const minimum = pairs ? 1 : 2;
+  const hasFinishes = choices.materials.length >= minimum || choices.tiles.length >= minimum;
   // aktívny pôdorys = poschodie, na ktorom stojí aktuálny pohľad (alebo prvé)
   const activeFloor =
     tour?.floors?.find((f) => f.id === currentNode?.floor) || tour?.floors?.[0] || null;
@@ -514,9 +594,9 @@ export default function Tour({ src, edit = false, guideAudio }) {
       />
 
       {/* Prepínač svetelných režimov (Deň / Svetlá / Noc) */}
-      {tour?.variants?.length > 1 && (
+      {choices.variants.length > 1 && (
         <div className="ilumi-variants">
-          {tour.variants.map((v) => (
+          {choices.variants.map((v) => (
             <button
               key={v.id}
               type="button"
@@ -545,7 +625,7 @@ export default function Tour({ src, edit = false, guideAudio }) {
         </button>
       )}
 
-      {(tour?.materials.length > 1 || tour?.tiles.length > 1) && (
+      {hasFinishes && (
         <button type="button"
           className={`ilumi-info-toggle tour-brush ${openMode ? 'is-active' : ''}`}
           aria-label="Materiály a obklady" title="Materiály a obklady"
@@ -557,7 +637,7 @@ export default function Tour({ src, edit = false, guideAudio }) {
           </svg>
         </button>
       )}
-      {!edit && !!currentNode?.dimensions.length && (
+      {!edit && dimensionsEnabled && !!currentNode?.dimensions.length && (
         <button type="button" className={`ilumi-info-toggle tour-ruler ${dimensionsOn ? 'is-active' : ''}`}
           aria-label="Kóty" title="Kóty" aria-pressed={dimensionsOn}
           onClick={() => setDimensionsOn(on => !on)}>
@@ -570,7 +650,7 @@ export default function Tour({ src, edit = false, guideAudio }) {
           </svg>
         </button>
       )}
-      {currentNode && (edit || dimensionsOn) && (currentNode.dimensions.length > 0 || (edit && draft)) && (
+      {dimensionsEnabled && currentNode && (edit || dimensionsOn) && (currentNode.dimensions.length > 0 || (edit && draft)) && (
         <DimensionLayer viewerRef={viewerRef} items={currentNode.dimensions} draft={edit ? draft : null} />
       )}
       {!edit && currentNode && <PhotoButton viewerRef={viewerRef} />}
@@ -578,13 +658,13 @@ export default function Tour({ src, edit = false, guideAudio }) {
         onEnter={() => { setOpenMode(null); setActiveInfo(null); }} />}
       {!edit && currentNode && (
         <TourGuide viewerRef={viewerRef} autoAudio={guideAudio}
-          hasDimensions={!!currentNode.dimensions?.length} />
+          hasDimensions={dimensionsEnabled && !!currentNode.dimensions.length} />
       )}
       <div id="tour-finishes" className="ilumi-mode-controls" hidden={!openMode}>
       {[
         { key: 'materials', label: 'Materiály', active: material },
         { key: 'tiles', label: 'Obklady', active: tile },
-      ].map(({ key, label, active }) => tour?.[key].length > 1 && (
+      ].map(({ key, label, active }) => choices[key].length >= minimum && (
         <div key={key} className="ilumi-mode-group">
           <button type="button" className="mode-tab"
             aria-expanded={openMode === key} onClick={() => setOpenMode(openMode === key ? 'menu' : key)}>
@@ -600,10 +680,10 @@ export default function Tour({ src, edit = false, guideAudio }) {
                 <button aria-label="Zavrieť" onClick={() => setOpenMode('menu')}>×</button>
               </header>
               <div className="samples">
-                {tour[key].map(m => (
+                {choices[key].map(m => (
                   <button key={m.id} type="button" aria-pressed={active === m.id}
                     onClick={() => key === 'tiles' ? selectTile(m.id) : selectMaterial(m.id)}>
-                    {m.sample && <img src={baseUrl + m.sample} alt="" />}
+                    {m.sample && hasImage(tour, m.sample) && <img src={baseUrl + m.sample} alt="" />}
                     {m.label}
                   </button>
                 ))}
@@ -635,8 +715,8 @@ export default function Tour({ src, edit = false, guideAudio }) {
             key={currentNodeId}
             comment={currentNode.comment}
             baseUrl={baseUrl}
-            autoPlay={!playedRef.current.has(currentNodeId)}
-            onPlayed={() => playedRef.current.add(currentNodeId)}
+            autoPlay={!played.has(currentNodeId)}
+            onPlayed={() => setPlayed(prev => new Set(prev).add(currentNodeId))}
             onDisable={() => setCommentsOn(false)}
           />
         ) : (
@@ -659,7 +739,8 @@ export default function Tour({ src, edit = false, guideAudio }) {
 
       {edit && tour && (
         <Editor
-          dimensionEditor={currentNode && <DimensionEditor items={currentNode.dimensions}
+          onToggleFeature={toggleFeature} modeWarning={modeWarning} baseUrl={baseUrl}
+          dimensionEditor={dimensionsEnabled && currentNode && <DimensionEditor items={currentNode.dimensions}
             draft={draft} setDraft={setDraft} disabled={!!placingTarget || !!placingInfo}
             onChange={dimensions => setTour(prev => ({
               ...prev, nodes: prev.nodes.map(n => n.id === currentNodeId ? { ...n, dimensions } : n),

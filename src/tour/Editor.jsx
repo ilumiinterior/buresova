@@ -5,7 +5,7 @@
 //  - nastaviť štartovaciu miestnosť,
 //  - exportovať tour.json.
 
-import { infoSelection, infoVisible, panoramaMode, withSuffix } from './tourData.js';
+import { hasImage, infoSelection, infoVisible, panoramaFiles, panoramaMode, withSuffix } from './tourData.js';
 
 function InfoVisibility({ tour, node, selection, info, onChange }) {
   const { visibility } = info;
@@ -18,7 +18,8 @@ function InfoVisibility({ tour, node, selection, info, onChange }) {
     for (const light of modes(tour.variants)) {
       for (const material of modes(tour.materials)) {
         for (const tile of modes(tour.tiles)) {
-          files.add(withSuffix(node.panorama, (light?.suffix || '') + (material?.suffix || '') + (tile?.suffix || '')));
+          const file = withSuffix(node.panorama, (light?.suffix || '') + (material?.suffix || '') + (tile?.suffix || ''));
+          if (!tour.pairedFinishes || hasImage(tour, file)) files.add(file);
         }
       }
     }
@@ -58,6 +59,7 @@ function InfoVisibility({ tour, node, selection, info, onChange }) {
 import { useState } from 'react';
 
 export default function Editor({
+  onToggleFeature, modeWarning, baseUrl,
   dimensionEditor,
   tour,
   currentNodeId,
@@ -89,6 +91,13 @@ export default function Editor({
 
   const currentNode = tour.nodes.find((n) => n.id === currentNodeId);
   const otherNodes = tour.nodes.filter((n) => n.id !== currentNodeId);
+  const suffix = panoramaMode(tour, activeVariant, activeMaterial, activeTile).suffix;
+  const fileMissing = newFile.trim() && ((!tour.pairedFinishes && !hasImage(tour, newFile.trim())) ||
+    !hasImage(tour, withSuffix(newFile.trim(), suffix)));
+  const files = panoramaFiles(tour);
+  const samples = [...(tour.images || [])].filter(file => file.startsWith('samples/')).sort();
+  const nodeFiles = tour.pairedFinishes ? files.filter(f => f.endsWith(suffix + '.webp'))
+    .map(f => f.slice(0, -suffix.length - 5) + '.webp') : files;
   const floors = tour.floors || [];
 
   // --- komentár aktuálneho záberu ---
@@ -129,12 +138,18 @@ export default function Editor({
             onChange={(e) => setNewName(e.target.value)}
           />
           <input
+            list="tour-panoramas"
             placeholder="Súbor (napr. obyvacka.webp)"
             value={newFile}
             onChange={(e) => setNewFile(e.target.value)}
           />
-          <button type="button" onClick={addNode}>+ Pridať</button>
+          <datalist id="tour-panoramas">
+            {nodeFiles.map(file => <option key={file} value={file} />)}
+          </datalist>
+          <button type="button" disabled={!!fileMissing} onClick={addNode}>+ Pridať</button>
         </div>
+        {tour.pairedFinishes && <p className="ilumi-editor__note">Pre záber 4 zadaj 4.webp. Súbory pomenuj napr. 4_taupe_nextone.webp. Kombinácie sa zobrazia po doplnení všetkých záberov.</p>}
+        {fileMissing && <p role="alert">Chýba základný súbor alebo zvolený variant v {baseUrl}. Vyber súbor zo zoznamu alebo prepni na pôvodný materiál a obklad.</p>}
         <ul className="ilumi-editor__nodes">
           {tour.nodes.map((n) => (
             <li key={n.id} className={n.id === currentNodeId ? 'is-current' : ''}>
@@ -314,12 +329,25 @@ export default function Editor({
 
       {/* --- Svetelné režimy (Deň / Svetlá / Noc) --- */}
       <ModeEditor variants={tour.variants} {...{onSetVariants, activeVariant, onSwitchVariant}} />
-      <ModeEditor materials variants={tour.materials} onSetVariants={onSetMaterials}
-        activeVariant={activeMaterial} onSwitchVariant={onSwitchMaterial} />
-      <ModeEditor tiles variants={tour.tiles} onSetVariants={onSetTiles}
-        activeVariant={activeTile} onSwitchVariant={onSwitchTile} />
+      <section className="ilumi-editor__sec">
+        <h4>Funkcie tejto prehliadky</h4>
+        <p className="ilumi-editor__note"><code>{baseUrl}tour.json</code></p>
+        {Object.entries({ materials: 'Materiály', tiles: 'Obklady a dlažby', dimensions: 'Kóty' })
+          .map(([key, label]) => (
+            <label key={key} className="ilumi-editor__check">
+              <input type="checkbox" checked={!tour.disabled.includes(key)}
+                onChange={() => onToggleFeature(key)} /> {label}
+            </label>
+          ))}
+        <p className="ilumi-editor__note">Vypnutím sa údaje zachovajú. Po exporte ulož súbor do priečinka tejto prehliadky.</p>
+        {modeWarning && <p role="alert">{modeWarning}</p>}
+      </section>
+      {!tour.disabled.includes('materials') && <ModeEditor materials samples={samples} baseUrl={baseUrl} variants={tour.materials} onSetVariants={onSetMaterials}
+        activeVariant={activeMaterial} onSwitchVariant={onSwitchMaterial} />}
+      {!tour.disabled.includes('tiles') && <ModeEditor tiles samples={samples} baseUrl={baseUrl} variants={tour.tiles} onSetVariants={onSetTiles}
+        activeVariant={activeTile} onSwitchVariant={onSwitchTile} />}
 
-      {currentNode && tour.tiles.length > 0 && (
+      {currentNode && (tour.tiles.length > 0 || tour.materials.length > 0) && (
         <p className="ilumi-editor__note" style={{ overflowWrap: 'anywhere' }}>
           Súbor pre vybranú kombináciu<br />
           <code>{withSuffix(currentNode.panorama, panoramaMode(tour, activeVariant, activeMaterial, activeTile).suffix)}</code>
@@ -372,7 +400,7 @@ export default function Editor({
   );
 }
 
-function ModeEditor({ tiles, materials, variants, onSetVariants, activeVariant, onSwitchVariant }) {
+function ModeEditor({ tiles, materials, samples, baseUrl, variants, onSetVariants, activeVariant, onSwitchVariant }) {
   const updateVariant = (i, patch) =>
     onSetVariants(variants.map((v, idx) => (idx === i ? { ...v, ...patch } : v)));
   const removeVariant = (i) => onSetVariants(variants.filter((_, idx) => idx !== i));
@@ -435,6 +463,8 @@ function ModeEditor({ tiles, materials, variants, onSetVariants, activeVariant, 
                     onChange={(e) => updateVariant(i, { suffix: e.target.value })}
                   />
                   <button type="button" className="ilumi-editor__del" onClick={() => removeVariant(i)}>✕</button>
+                  {samples && <SamplePicker key={v.sample || 'empty'} files={samples} baseUrl={baseUrl}
+                    item={v} onSelect={sample => updateVariant(i, { sample })} />}
                 </li>
               ))}
             </ul>
@@ -450,4 +480,25 @@ function ModeEditor({ tiles, materials, variants, onSetVariants, activeVariant, 
         )}
       </section>
   );
+}
+
+function SamplePicker({ files, baseUrl, item, onSelect }) {
+  const [open, setOpen] = useState(false);
+  const selected = files.includes(item.sample);
+  return <div className="sample-picker">
+    <button type="button" aria-expanded={open} aria-label={'Ikonka pre ' + item.label}
+      onClick={() => setOpen(!open)}>
+      {selected && <img src={baseUrl + item.sample} alt="" />}
+      {selected ? item.sample.slice(8) : item.sample ? 'Chýba ' + item.sample : 'Vybrať ikonku'}
+      <span aria-hidden="true">{open ? '▴' : '▾'}</span>
+    </button>
+    {open && <div className="sample-picker__grid">
+      {files.map(file => <button key={file} type="button" aria-pressed={file === item.sample}
+        onClick={() => { onSelect(file); setOpen(false); }}>
+        <img src={baseUrl + file} alt="" />
+        {file.slice(8)}
+      </button>)}
+      {!files.length && <small>Vlož obrázky do public/{baseUrl}samples/ a obnov stránku.</small>}
+    </div>}
+  </div>;
 }
